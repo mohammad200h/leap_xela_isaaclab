@@ -14,7 +14,7 @@ def test_task_registrations():
     """The project tasks must expose valid environment and agent entry points."""
     expected = {
         "LeapXelaIsaaclab-Reorient-Leap-Xela": {
-            "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
+            "entry_point": "leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
             "env_cfg_entry_point": "leap_xela_isaaclab.tasks.reorient.config.leap_xela.env_cfg:LeapXelaReorientEnvCfg",
             "default_agent": "rsl_rl",
         },

@@ -19,12 +19,14 @@ is inherited from ``ReorientManagerEnvBaseCfg``. This file only says *which hand
 from isaaclab.assets import ArticulationCfg, RigidObjectCfg
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import SceneEntityCfg
+from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import clone, configclass
 
 from isaaclab_tasks.core.reorient import mdp
 from isaaclab_tasks.core.reorient.reorient_manager_env_cfg import ReorientManagerEnvBaseCfg, ReorientSceneBaseCfg
 from isaaclab_tasks.utils import PresetCfg
 
+from leap_xela_isaaclab.tasks.reorient.mdp.terminations import non_finite_state
 
 from .leap_xela_common import (
     CUBE_CFG,
@@ -208,6 +210,10 @@ class LeapXelaReorientEnvCfg(ReorientManagerEnvBaseCfg):
         self.commands.object_pose.init_pos_offset = CUBE_REST_OFFSET
         self.commands.object_pose.marker_pos_offset = GOAL_MARKER_OFFSET
         self.terminations.object_out_of_reach.params["threshold"] = OBJECT_OUT_OF_REACH_THRESHOLD
+        # Not in Allegro: end the episode of an env whose physics went NaN (rare MJWarp blow-up, which
+        # otherwise stops the whole run). time_out=True -> PPO treats it as cut off, not as a real ending.
+        # The blow-up step's reward is set to 0 by NanSafeRewardManager (tasks/reorient/env.py).
+        self.terminations.non_finite_state = DoneTerm(func=non_finite_state, time_out=True)
         # simulation settings
         self.sim.physics = PhysicsCfg()
 

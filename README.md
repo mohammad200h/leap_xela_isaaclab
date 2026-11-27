@@ -235,6 +235,10 @@ uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-
     --checkpoint logs/rsl_rl/leap_xela_reorient/<run>/model_1000.pt
 ```
 
+The weights and optimizer state are restored and the iteration counter continues from the checkpoint, but
+`--max_iterations` counts *additional* iterations: to finish a 5000-iteration run from `model_1650.pt`, pass
+`--max_iterations 3350`. The resumed run writes to a new log folder.
+
 ### 5. Play a trained policy
 
 ```bash
@@ -317,7 +321,8 @@ The joint order is fixed (`joint_ordering=JOINT_NAMES`), so actions and observat
 
 ## Differences from the Allegro task
 
-Everything in the MDP is Allegro's except these settings in `leap_xela_common.py` and `env_cfg.py`:
+Everything in the MDP is Allegro's except these settings in `leap_xela_common.py`, `env_cfg.py`,
+`agents/rsl_rl_ppo_cfg.py` and `tasks/reorient/env.py`:
 
 | Setting | Allegro | LEAP-XELA | Why |
 |---|---|---|---|
@@ -325,7 +330,11 @@ Everything in the MDP is Allegro's except these settings in `leap_xela_common.py
 | Goal position = cube spawn + | (0, 0, −0.04) | (0.01, 0, −0.02) (`CUBE_REST_OFFSET`) | Where the cube comes to rest in the LEAP palm |
 | `object_out_of_reach` threshold | 0.24 m | 0.12 m | With the goal only 0.28 m up, a cube on the floor would sit right at 0.24 m |
 | Hand-link gravity | off | off (same as Allegro) | The weak sim PD gains (kp=3) would otherwise sag; the real hand's servos hold their targets |
-| MJWarp `njmax` | 80 | 120 | More constraint rows for LEAP (an estimate; raise it if MJWarp reports overflow) |
+| MJWarp `njmax` | 80 | 250 | LEAP requested up to 190 constraint rows; at 120 MJWarp overflowed and silently dropped contacts |
+| Reset `joint_position_noise` | 0.2 | 0.05 | A fraction of each joint's range, not radians. LEAP's ~133° finger ranges made 0.2 curl the fingers into the spawning cube and launch it (cube > 1 m/s in 25.6% of resets, vs 2.9% at 0.05) |
+| PPO action std | uncapped | capped at 1.0 (`std_range`) | The first run's std drifted to 2.8; actions are clamped to [-1, 1], so the extra std only made the fingers slam between limits |
+| PPO `clip_actions` | none | 1.0 | Keeps the raw actions that feed the `last_action` obs and the `action_l2` penalty bounded |
+| `non_finite_state` termination | none | on, as a time-out | MJWarp very rarely blows up one env (NaN state; once per few hundred million steps). The env's episode ends, its reward for that step is 0 (`NanSafeRewardManager`), and the run continues instead of RSL-RL stopping on the NaN. Count: `Episode_Termination/non_finite_state` |
 
 **Checked in sim** (16 envs, hand held at the home pose for 3 s): the cube settles within 1.5 cm of the goal on
 average (2.6 cm at most) and stays in the palm. The play-mode camera (`VISUALIZER_CFG`) is still a first guess.
