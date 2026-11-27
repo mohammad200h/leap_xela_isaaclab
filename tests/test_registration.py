@@ -15,7 +15,7 @@ def test_task_registrations():
     expected = {
         "LeapXelaIsaaclab-Reorient-Leap-Xela": {
             "entry_point": "isaaclab.envs:ManagerBasedRLEnv",
-            "env_cfg_entry_point": "leap_xela_isaaclab.tasks.reorient.config.leap_xela.env_cfg:ReorientEnvCfg",
+            "env_cfg_entry_point": "leap_xela_isaaclab.tasks.reorient.config.leap_xela.env_cfg:LeapXelaReorientEnvCfg",
             "default_agent": "rsl_rl",
         },
     }

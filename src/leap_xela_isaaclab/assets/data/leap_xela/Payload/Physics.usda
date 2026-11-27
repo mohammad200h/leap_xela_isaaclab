@@ -1,0 +1,1941 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "MuJoCo USD Converter v0.6.1"
+    }
+    defaultPrim = "leapXELA"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "leapXELA"
+{
+    def Scope "Physics"
+    {
+        def Material "PhysicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "NewtonMaterialAPI"]
+        )
+        {
+            float newton:contactDamping = 20000
+            float newton:contactStiffness = 100000000
+            float newton:rollingFriction = 0.0001
+            float newton:torsionalFriction = 0.005
+            float physics:dynamicFriction = 0.2
+            float physics:staticFriction = 0.2
+        }
+
+        def Material "PhysicsMaterial_1" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "NewtonMaterialAPI"]
+        )
+        {
+            float newton:contactDamping = 20000
+            float newton:contactStiffness = 100000000
+            float newton:rollingFriction = 0.0001
+            float newton:torsionalFriction = 0.005
+            float physics:dynamicFriction = 0.5
+            float physics:staticFriction = 0.5
+        }
+
+        def MjcActuator "if_mcp_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.23
+            uniform double mjc:ctrlRange:min = -0.0873
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/if_bs/if_mcp>
+        }
+
+        def MjcActuator "if_rot_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 0.262
+            uniform double mjc:ctrlRange:min = -0.262
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/if_bs/if_px/if_rot>
+        }
+
+        def MjcActuator "if_pip_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 1.885
+            uniform double mjc:ctrlRange:min = -0.0873
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/if_bs/if_px/if_md/if_pip>
+        }
+
+        def MjcActuator "if_dip_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.042
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/if_bs/if_px/if_md/if_ds/if_dip>
+        }
+
+        def MjcActuator "mf_mcp_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.23
+            uniform double mjc:ctrlRange:min = -0.0873
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/mf_bs/mf_mcp>
+        }
+
+        def MjcActuator "mf_rot_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 0.262
+            uniform double mjc:ctrlRange:min = -0.262
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/mf_bs/mf_px/mf_rot>
+        }
+
+        def MjcActuator "mf_pip_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 1.885
+            uniform double mjc:ctrlRange:min = -0.0873
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md/mf_pip>
+        }
+
+        def MjcActuator "mf_dip_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.042
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md/mf_ds/mf_dip>
+        }
+
+        def MjcActuator "rf_mcp_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.23
+            uniform double mjc:ctrlRange:min = -0.0873
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/rf_bs/rf_mcp>
+        }
+
+        def MjcActuator "rf_rot_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 0.262
+            uniform double mjc:ctrlRange:min = -0.262
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/rf_bs/rf_px/rf_rot>
+        }
+
+        def MjcActuator "rf_pip_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 1.885
+            uniform double mjc:ctrlRange:min = -0.0873
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md/rf_pip>
+        }
+
+        def MjcActuator "rf_dip_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.042
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md/rf_ds/rf_dip>
+        }
+
+        def MjcActuator "th_cmc_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.094
+            uniform double mjc:ctrlRange:min = -0.349
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/th_mp/th_cmc>
+        }
+
+        def MjcActuator "th_axl_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.094
+            uniform double mjc:ctrlRange:min = -0.349
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/th_mp/th_bs/th_axl>
+        }
+
+        def MjcActuator "th_mcp_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 2.443
+            uniform double mjc:ctrlRange:min = -0.281
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/th_mp/th_bs/th_px/th_mcp>
+        }
+
+        def MjcActuator "th_ipl_act"
+        {
+            uniform double[] mjc:biasPrm = [0, -3, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform token mjc:biasType = "affine"
+            uniform double mjc:ctrlRange:max = 1.88
+            uniform double mjc:ctrlRange:min = -0.294
+            uniform double[] mjc:gainPrm = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            uniform double mjc:inheritRange = 1
+            rel mjc:target = </leapXELA/Geometry/palm/th_mp/th_bs/th_px/th_ds/th_ipl>
+        }
+    }
+
+    def "Geometry"
+    {
+        over "grasp_site" (
+            prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+        )
+        {
+            uniform int mjc:group = 4
+        }
+
+        def "palm" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI", "PhysicsFilteredPairsAPI"]
+        )
+        {
+            uniform bool newton:jointsAddMobility = 1
+            point3f physics:centerOfMass = (0.00388456, -0.00321858, 0.0893448)
+            float3 physics:diagonalInertia = (0.00769061, 0.00594175, 0.00341044)
+            prepend rel physics:filteredPairs = [
+                </leapXELA/Geometry/palm/if_bs>,
+                </leapXELA/Geometry/palm/if_bs/if_px>,
+                </leapXELA/Geometry/palm/if_bs/if_px/if_md>,
+                </leapXELA/Geometry/palm/mf_bs>,
+                </leapXELA/Geometry/palm/mf_bs/mf_px>,
+                </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md>,
+                </leapXELA/Geometry/palm/rf_bs>,
+                </leapXELA/Geometry/palm/rf_bs/rf_px>,
+                </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md>,
+                </leapXELA/Geometry/palm/th_mp>,
+                </leapXELA/Geometry/palm/th_mp/th_bs>,
+                </leapXELA/Geometry/palm/th_mp/th_bs/th_px>,
+            ]
+            float physics:mass = 0.237
+            quatf physics:principalAxes = (0.718238, 0.0745346, 0.0438938, 0.6904)
+
+            over "palm_collision_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "palm_collision_3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "palm_collision_5" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "palm_collision_7" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "palm_collision_8" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "palm_collision_10" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "uspa46_1" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "uspa46_2" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "uspa46_3" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "if_bs_uspa44" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "mf_bs_uspa44" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "rf_bs_uspa44" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                uniform double[] mjc:solref = [0.0001, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "uspa46_1_1" (
+                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+            )
+            {
+                uniform int mjc:group = 3
+            }
+
+            over "uspa46_2_1" (
+                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+            )
+            {
+                uniform int mjc:group = 3
+            }
+
+            over "uspa46_3_1" (
+                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+            )
+            {
+                uniform int mjc:group = 3
+            }
+
+            over "if_bs_uspa44_1" (
+                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+            )
+            {
+                uniform int mjc:group = 4
+            }
+
+            over "mf_bs_uspa44_1" (
+                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+            )
+            {
+                uniform int mjc:group = 4
+            }
+
+            over "rf_bs_uspa44_1" (
+                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+            )
+            {
+                uniform int mjc:group = 4
+            }
+
+            def PhysicsFixedJoint "PhysicsFixedJoint"
+            {
+                rel physics:body0 = </leapXELA>
+                rel physics:body1 = </leapXELA/Geometry/palm>
+                point3f physics:localPos0 = (0, 0.011, -0.01)
+                point3f physics:localPos1 = (0, 0, 0)
+                quatf physics:localRot0 = (0.41720918, -0.5708022, 0.57125723, -0.41687715)
+                quatf physics:localRot1 = (1, 0, 0, 0)
+            }
+
+            def "if_bs" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+            )
+            {
+                point3f physics:centerOfMass = (0.0342889, -0.0265621, -0.0145004)
+                float3 physics:diagonalInertia = (0.000075816, 0.00007223, 0.0000379383)
+                prepend rel physics:filteredPairs = [
+                    </leapXELA/Geometry/palm/if_bs/if_px/if_md>,
+                    </leapXELA/Geometry/palm/mf_bs>,
+                    </leapXELA/Geometry/palm/rf_bs>,
+                    </leapXELA/Geometry/palm/th_mp>,
+                ]
+                float physics:mass = 0.044
+                quatf physics:principalAxes = (0.6127911, 0.5804771, 0.4313081, 0.3186011)
+
+                def PhysicsRevoluteJoint "if_mcp" (
+                    prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                )
+                {
+                    uniform double mjc:actuatorfrcrange:max = 0.2196
+                    uniform double mjc:actuatorfrcrange:min = -0.2196
+                    uniform double mjc:damping = 0.2
+                    float newton:armature = 0.00149376
+                    float newton:damping = 0.0034906585
+                    float newton:friction = 0.02
+                    uniform token physics:axis = "Z"
+                    rel physics:body0 = </leapXELA/Geometry/palm>
+                    rel physics:body1 = </leapXELA/Geometry/palm/if_bs>
+                    point3f physics:localPos0 = (0.06773, -0.0165, 0.1436)
+                    point3f physics:localPos1 = (0, 0, 0)
+                    quatf physics:localRot0 = (0, 0.70710677, 5.551115e-17, 0.70710677)
+                    quatf physics:localRot1 = (1, 0, 0, 0)
+                    float physics:lowerLimit = -5.0019217
+                    float physics:upperLimit = 127.769585
+                }
+
+                def "if_px" (
+                    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                )
+                {
+                    point3f physics:centerOfMass = (-0.000258994, 0.00848001, 0.0133488)
+                    float3 physics:diagonalInertia = (0.0000233931, 0.0000231607, 0.0000172678)
+                    float physics:mass = 0.032
+                    quatf physics:principalAxes = (0.3678339, 0.43115592, -0.6386618, 0.52049387)
+
+                    over "if_px_collision_1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                        uniform int mjc:group = 3
+                        uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                        uniform double[] mjc:solref = [0.0001, 1]
+                        float newton:contactGap = 0
+                        float physics:density = 1000
+                    }
+
+                    over "if_px_uspa44" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                        uniform int mjc:group = 3
+                        uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                        uniform double[] mjc:solref = [0.0001, 1]
+                        float newton:contactGap = 0
+                        float physics:density = 1000
+                    }
+
+                    over "if_px_uspa44_1" (
+                        prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                    )
+                    {
+                        uniform int mjc:group = 4
+                    }
+
+                    def PhysicsRevoluteJoint "if_rot" (
+                        prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                    )
+                    {
+                        uniform double mjc:actuatorfrcrange:max = 0.2196
+                        uniform double mjc:actuatorfrcrange:min = -0.2196
+                        uniform double mjc:damping = 0.2
+                        float newton:armature = 0.00149376
+                        float newton:damping = 0.0034906585
+                        float newton:friction = 0.02
+                        uniform token physics:axis = "Z"
+                        rel physics:body0 = </leapXELA/Geometry/palm/if_bs>
+                        rel physics:body1 = </leapXELA/Geometry/palm/if_bs/if_px>
+                        point3f physics:localPos0 = (0.0326, -0.0123, -0.0145)
+                        point3f physics:localPos1 = (0, 0, 0)
+                        quatf physics:localRot0 = (-0.5, 0.5, 0.5, 0.5)
+                        quatf physics:localRot1 = (1, 0, 0, 0)
+                        float physics:lowerLimit = -15.011495
+                        float physics:upperLimit = 15.011495
+                    }
+
+                    def "if_md" (
+                        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                    )
+                    {
+                        point3f physics:centerOfMass = (0.0304899, -0.00688132, -0.0146269)
+                        float3 physics:diagonalInertia = (0.0000592221, 0.0000544273, 0.0000440625)
+                        float physics:mass = 0.037
+                        quatf physics:principalAxes = (0.429182, 0.64565, -0.344415, 0.52945)
+
+                        over "if_md_collision_5" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "if_md_uspa44" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "if_md_uspa44_1" (
+                            prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                        )
+                        {
+                            uniform int mjc:group = 4
+                        }
+
+                        def PhysicsRevoluteJoint "if_pip" (
+                            prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                        )
+                        {
+                            uniform double mjc:actuatorfrcrange:max = 0.2196
+                            uniform double mjc:actuatorfrcrange:min = -0.2196
+                            uniform double mjc:damping = 0.2
+                            float newton:armature = 0.00149376
+                            float newton:damping = 0.0034906585
+                            float newton:friction = 0.02
+                            uniform token physics:axis = "Z"
+                            rel physics:body0 = </leapXELA/Geometry/palm/if_bs/if_px>
+                            rel physics:body1 = </leapXELA/Geometry/palm/if_bs/if_px/if_md>
+                            point3f physics:localPos0 = (0.0145, 0.015, 0.013)
+                            point3f physics:localPos1 = (0, 0, 0)
+                            quatf physics:localRot0 = (-0.5, -0.5, -0.5, -0.5)
+                            quatf physics:localRot1 = (1, 0, 0, 0)
+                            float physics:lowerLimit = -5.0019217
+                            float physics:upperLimit = 108.00254
+                        }
+
+                        def "if_ds" (
+                            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            point3f physics:centerOfMass = (-0.00193531, -0.0359351, 0.0145854)
+                            float3 physics:diagonalInertia = (0.0000705616, 0.0000658815, 0.0000362962)
+                            float physics:mass = 0.016
+                            quatf physics:principalAxes = (0.6941521, 0.7192731, 0.027643306, -0.005910631)
+
+                            over "if_ds_collision_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                float physics:density = 1000
+                            }
+
+                            over "if_tip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "if_ds_tip_2" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "if_ds_tip_3" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "if_ds_tip_4" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "if_ds_tip_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "if_ds_tip_6" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "if_uSCuALHA_construction_line_0" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_2" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_3" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_4" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_5" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_6" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_7" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_8" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_construction_line_9" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_2" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_3" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_4" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_5" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_6" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_7" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h1_construction_line_8" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h2_construction_line_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h2_construction_line_2" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h2_construction_line_3" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h2_construction_line_4" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h2_construction_line_5" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_uSCuALHA_h2_construction_line_6" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "if_tip_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 5
+                            }
+
+                            def PhysicsRevoluteJoint "if_dip" (
+                                prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                            )
+                            {
+                                uniform double mjc:actuatorfrcrange:max = 0.2196
+                                uniform double mjc:actuatorfrcrange:min = -0.2196
+                                uniform double mjc:damping = 0.2
+                                float newton:armature = 0.00149376
+                                float newton:damping = 0.0034906585
+                                float newton:friction = 0.02
+                                uniform token physics:axis = "Z"
+                                rel physics:body0 = </leapXELA/Geometry/palm/if_bs/if_px/if_md>
+                                rel physics:body1 = </leapXELA/Geometry/palm/if_bs/if_px/if_md/if_ds>
+                                point3f physics:localPos0 = (0.0361, -1.2143064e-17, -0.0291)
+                                point3f physics:localPos1 = (0, 0, 0)
+                                quatf physics:localRot0 = (0.7071068, -6.938894e-18, -1.6653345e-16, 0.7071067)
+                                quatf physics:localRot1 = (1, 0, 0, 0)
+                                float physics:lowerLimit = 0
+                                float physics:upperLimit = 116.99798
+                            }
+                        }
+                    }
+                }
+            }
+
+            def "mf_bs" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+            )
+            {
+                point3f physics:centerOfMass = (0.0342889, -0.0265621, -0.0145004)
+                float3 physics:diagonalInertia = (0.000075816, 0.00007223, 0.0000379383)
+                prepend rel physics:filteredPairs = [
+                    </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md>,
+                    </leapXELA/Geometry/palm/rf_bs>,
+                    </leapXELA/Geometry/palm/th_mp>,
+                ]
+                float physics:mass = 0.044
+                quatf physics:principalAxes = (0.6127911, 0.5804771, 0.4313081, 0.3186011)
+
+                def PhysicsRevoluteJoint "mf_mcp" (
+                    prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                )
+                {
+                    uniform double mjc:actuatorfrcrange:max = 0.2196
+                    uniform double mjc:actuatorfrcrange:min = -0.2196
+                    uniform double mjc:damping = 0.2
+                    float newton:armature = 0.00149376
+                    float newton:damping = 0.0034906585
+                    float newton:friction = 0.02
+                    uniform token physics:axis = "Z"
+                    rel physics:body0 = </leapXELA/Geometry/palm>
+                    rel physics:body1 = </leapXELA/Geometry/palm/mf_bs>
+                    point3f physics:localPos0 = (0.02228, -0.0165, 0.1436)
+                    point3f physics:localPos1 = (0, 0, 0)
+                    quatf physics:localRot0 = (0, 0.70710677, 5.551115e-17, 0.70710677)
+                    quatf physics:localRot1 = (1, 0, 0, 0)
+                    float physics:lowerLimit = -5.0019217
+                    float physics:upperLimit = 127.769585
+                }
+
+                def "mf_px" (
+                    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                )
+                {
+                    point3f physics:centerOfMass = (-0.000258994, 0.00848001, 0.0133488)
+                    float3 physics:diagonalInertia = (0.0000233931, 0.0000231607, 0.0000172678)
+                    float physics:mass = 0.032
+                    quatf physics:principalAxes = (0.3678339, 0.43115592, -0.6386618, 0.52049387)
+
+                    over "mf_px_collision_1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                        uniform int mjc:group = 3
+                        uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                        uniform double[] mjc:solref = [0.0001, 1]
+                        float newton:contactGap = 0
+                        float physics:density = 1000
+                    }
+
+                    over "mf_px_uspa44" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                        uniform int mjc:group = 3
+                        uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                        uniform double[] mjc:solref = [0.0001, 1]
+                        float newton:contactGap = 0
+                        float physics:density = 1000
+                    }
+
+                    over "mf_px_uspa44_1" (
+                        prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                    )
+                    {
+                        uniform int mjc:group = 4
+                    }
+
+                    def PhysicsRevoluteJoint "mf_rot" (
+                        prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                    )
+                    {
+                        uniform double mjc:actuatorfrcrange:max = 0.2196
+                        uniform double mjc:actuatorfrcrange:min = -0.2196
+                        uniform double mjc:damping = 0.2
+                        float newton:armature = 0.00149376
+                        float newton:damping = 0.0034906585
+                        float newton:friction = 0.02
+                        uniform token physics:axis = "Z"
+                        rel physics:body0 = </leapXELA/Geometry/palm/mf_bs>
+                        rel physics:body1 = </leapXELA/Geometry/palm/mf_bs/mf_px>
+                        point3f physics:localPos0 = (0.0326, -0.0123, -0.0145)
+                        point3f physics:localPos1 = (0, 0, 0)
+                        quatf physics:localRot0 = (-0.5, 0.5, 0.5, 0.5)
+                        quatf physics:localRot1 = (1, 0, 0, 0)
+                        float physics:lowerLimit = -15.011495
+                        float physics:upperLimit = 15.011495
+                    }
+
+                    def "mf_md" (
+                        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                    )
+                    {
+                        point3f physics:centerOfMass = (0.0304899, -0.00688132, -0.0146269)
+                        float3 physics:diagonalInertia = (0.0000592221, 0.0000544273, 0.0000440625)
+                        float physics:mass = 0.037
+                        quatf physics:principalAxes = (0.429182, 0.64565, -0.344415, 0.52945)
+
+                        over "mf_md_collision_5" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "mf_md_uspa44" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "mf_md_uspa44_1" (
+                            prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                        )
+                        {
+                            uniform int mjc:group = 4
+                        }
+
+                        def PhysicsRevoluteJoint "mf_pip" (
+                            prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                        )
+                        {
+                            uniform double mjc:actuatorfrcrange:max = 0.2196
+                            uniform double mjc:actuatorfrcrange:min = -0.2196
+                            uniform double mjc:damping = 0.2
+                            float newton:armature = 0.00149376
+                            float newton:damping = 0.0034906585
+                            float newton:friction = 0.02
+                            uniform token physics:axis = "Z"
+                            rel physics:body0 = </leapXELA/Geometry/palm/mf_bs/mf_px>
+                            rel physics:body1 = </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md>
+                            point3f physics:localPos0 = (0.0145, 0.015, 0.013)
+                            point3f physics:localPos1 = (0, 0, 0)
+                            quatf physics:localRot0 = (-0.5, -0.5, -0.5, -0.5)
+                            quatf physics:localRot1 = (1, 0, 0, 0)
+                            float physics:lowerLimit = -5.0019217
+                            float physics:upperLimit = 108.00254
+                        }
+
+                        def "mf_ds" (
+                            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            point3f physics:centerOfMass = (-0.00193531, -0.0359351, 0.0145854)
+                            float3 physics:diagonalInertia = (0.0000705616, 0.0000658815, 0.0000362962)
+                            float physics:mass = 0.016
+                            quatf physics:principalAxes = (0.6941521, 0.7192731, 0.027643306, -0.005910631)
+
+                            over "mf_ds_collision_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                float physics:density = 1000
+                            }
+
+                            over "mf_tip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "mf_ds_tip_2" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "mf_ds_tip_3" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "mf_ds_tip_4" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "mf_ds_tip_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "mf_ds_tip_6" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "mf_tip_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 5
+                            }
+
+                            def PhysicsRevoluteJoint "mf_dip" (
+                                prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                            )
+                            {
+                                uniform double mjc:actuatorfrcrange:max = 0.2196
+                                uniform double mjc:actuatorfrcrange:min = -0.2196
+                                uniform double mjc:damping = 0.2
+                                float newton:armature = 0.00149376
+                                float newton:damping = 0.0034906585
+                                float newton:friction = 0.02
+                                uniform token physics:axis = "Z"
+                                rel physics:body0 = </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md>
+                                rel physics:body1 = </leapXELA/Geometry/palm/mf_bs/mf_px/mf_md/mf_ds>
+                                point3f physics:localPos0 = (0.0361, 1.7347235e-18, -0.0291)
+                                point3f physics:localPos1 = (0, 0, 0)
+                                quatf physics:localRot0 = (0.7071068, -6.938894e-18, -1.6653345e-16, 0.7071067)
+                                quatf physics:localRot1 = (1, 0, 0, 0)
+                                float physics:lowerLimit = 0
+                                float physics:upperLimit = 116.99798
+                            }
+                        }
+                    }
+                }
+            }
+
+            def "rf_bs" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+            )
+            {
+                point3f physics:centerOfMass = (0.0342889, -0.0265621, -0.0145004)
+                float3 physics:diagonalInertia = (0.000075816, 0.00007223, 0.0000379383)
+                prepend rel physics:filteredPairs = [
+                    </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md>,
+                    </leapXELA/Geometry/palm/th_mp>,
+                ]
+                float physics:mass = 0.044
+                quatf physics:principalAxes = (0.6127911, 0.5804771, 0.4313081, 0.3186011)
+
+                def PhysicsRevoluteJoint "rf_mcp" (
+                    prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                )
+                {
+                    uniform double mjc:actuatorfrcrange:max = 0.2196
+                    uniform double mjc:actuatorfrcrange:min = -0.2196
+                    uniform double mjc:damping = 0.2
+                    float newton:armature = 0.00149376
+                    float newton:damping = 0.0034906585
+                    float newton:friction = 0.02
+                    uniform token physics:axis = "Z"
+                    rel physics:body0 = </leapXELA/Geometry/palm>
+                    rel physics:body1 = </leapXELA/Geometry/palm/rf_bs>
+                    point3f physics:localPos0 = (-0.02317, -0.0165, 0.1436)
+                    point3f physics:localPos1 = (0, 0, 0)
+                    quatf physics:localRot0 = (0, 0.70710677, 5.551115e-17, 0.70710677)
+                    quatf physics:localRot1 = (1, 0, 0, 0)
+                    float physics:lowerLimit = -5.0019217
+                    float physics:upperLimit = 127.769585
+                }
+
+                def "rf_px" (
+                    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                )
+                {
+                    point3f physics:centerOfMass = (-0.000258994, 0.00848001, 0.0133488)
+                    float3 physics:diagonalInertia = (0.0000233931, 0.0000231607, 0.0000172678)
+                    float physics:mass = 0.032
+                    quatf physics:principalAxes = (0.3678339, 0.43115592, -0.6386618, 0.52049387)
+
+                    over "rf_px_collision_1" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                        uniform int mjc:group = 3
+                        uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                        uniform double[] mjc:solref = [0.0001, 1]
+                        float newton:contactGap = 0
+                        float physics:density = 1000
+                    }
+
+                    over "rf_px_uspa44" (
+                        prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                        uniform int mjc:group = 3
+                        uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                        uniform double[] mjc:solref = [0.0001, 1]
+                        float newton:contactGap = 0
+                        float physics:density = 1000
+                    }
+
+                    over "rf_px_uspa44_1" (
+                        prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                    )
+                    {
+                        uniform int mjc:group = 4
+                    }
+
+                    def PhysicsRevoluteJoint "rf_rot" (
+                        prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                    )
+                    {
+                        uniform double mjc:actuatorfrcrange:max = 0.2196
+                        uniform double mjc:actuatorfrcrange:min = -0.2196
+                        uniform double mjc:damping = 0.2
+                        float newton:armature = 0.00149376
+                        float newton:damping = 0.0034906585
+                        float newton:friction = 0.02
+                        uniform token physics:axis = "Z"
+                        rel physics:body0 = </leapXELA/Geometry/palm/rf_bs>
+                        rel physics:body1 = </leapXELA/Geometry/palm/rf_bs/rf_px>
+                        point3f physics:localPos0 = (0.0326, -0.0123, -0.0145)
+                        point3f physics:localPos1 = (0, 0, 0)
+                        quatf physics:localRot0 = (-0.5, 0.5, 0.5, 0.5)
+                        quatf physics:localRot1 = (1, 0, 0, 0)
+                        float physics:lowerLimit = -15.011495
+                        float physics:upperLimit = 15.011495
+                    }
+
+                    def "rf_md" (
+                        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                    )
+                    {
+                        point3f physics:centerOfMass = (0.0304899, -0.00688132, -0.0146269)
+                        float3 physics:diagonalInertia = (0.0000592221, 0.0000544273, 0.0000440625)
+                        float physics:mass = 0.037
+                        quatf physics:principalAxes = (0.429182, 0.64565, -0.344415, 0.52945)
+
+                        over "rf_md_collision_5" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "rf_md_uspa44" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "rf_md_uspa44_1" (
+                            prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                        )
+                        {
+                            uniform int mjc:group = 4
+                        }
+
+                        def PhysicsRevoluteJoint "rf_pip" (
+                            prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                        )
+                        {
+                            uniform double mjc:actuatorfrcrange:max = 0.2196
+                            uniform double mjc:actuatorfrcrange:min = -0.2196
+                            uniform double mjc:damping = 0.2
+                            float newton:armature = 0.00149376
+                            float newton:damping = 0.0034906585
+                            float newton:friction = 0.02
+                            uniform token physics:axis = "Z"
+                            rel physics:body0 = </leapXELA/Geometry/palm/rf_bs/rf_px>
+                            rel physics:body1 = </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md>
+                            point3f physics:localPos0 = (0.0145, 0.015, 0.013)
+                            point3f physics:localPos1 = (0, 0, 0)
+                            quatf physics:localRot0 = (-0.5, -0.5, -0.5, -0.5)
+                            quatf physics:localRot1 = (1, 0, 0, 0)
+                            float physics:lowerLimit = -5.0019217
+                            float physics:upperLimit = 108.00254
+                        }
+
+                        def "rf_ds" (
+                            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            point3f physics:centerOfMass = (-0.00193531, -0.0359351, 0.0145854)
+                            float3 physics:diagonalInertia = (0.0000705616, 0.0000658815, 0.0000362962)
+                            float physics:mass = 0.016
+                            quatf physics:principalAxes = (0.6941521, 0.7192731, 0.027643306, -0.005910631)
+
+                            over "rf_ds_collision_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                float physics:density = 1000
+                            }
+
+                            over "rf_tip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "rf_ds_tip_2" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "rf_ds_tip_3" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "rf_ds_tip_4" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "rf_ds_tip_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "rf_ds_tip_6" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "rf_tip_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 5
+                            }
+
+                            def PhysicsRevoluteJoint "rf_dip" (
+                                prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                            )
+                            {
+                                uniform double mjc:actuatorfrcrange:max = 0.2196
+                                uniform double mjc:actuatorfrcrange:min = -0.2196
+                                uniform double mjc:damping = 0.2
+                                float newton:armature = 0.00149376
+                                float newton:damping = 0.0034906585
+                                float newton:friction = 0.02
+                                uniform token physics:axis = "Z"
+                                rel physics:body0 = </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md>
+                                rel physics:body1 = </leapXELA/Geometry/palm/rf_bs/rf_px/rf_md/rf_ds>
+                                point3f physics:localPos0 = (0.0361, 1.7347235e-18, -0.0291)
+                                point3f physics:localPos1 = (0, 0, 0)
+                                quatf physics:localRot0 = (0.7071068, -6.938894e-18, -1.6653345e-16, 0.7071067)
+                                quatf physics:localRot1 = (1, 0, 0, 0)
+                                float physics:lowerLimit = 0
+                                float physics:upperLimit = 116.99798
+                            }
+                        }
+                    }
+                }
+            }
+
+            def "th_mp" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+            )
+            {
+                point3f physics:centerOfMass = (-0.000232587, 0.00882444, 0.0117326)
+                float3 physics:diagonalInertia = (0.0000283447, 0.0000237893, 0.0000173524)
+                float physics:mass = 0.032
+                quatf physics:principalAxes = (0.49542308, 0.5103581, -0.49396008, 0.5000941)
+
+                over "th_mp_collision" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                    uniform int mjc:group = 3
+                    uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                    uniform double[] mjc:solref = [0.0001, 1]
+                    float newton:contactGap = 0
+                    float physics:density = 1000
+                }
+
+                def PhysicsRevoluteJoint "th_cmc" (
+                    prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                )
+                {
+                    uniform double mjc:actuatorfrcrange:max = 0.2196
+                    uniform double mjc:actuatorfrcrange:min = -0.2196
+                    uniform double mjc:damping = 0.2
+                    float newton:armature = 0.00149376
+                    float newton:damping = 0.0034906585
+                    float newton:friction = 0.02
+                    uniform token physics:axis = "Z"
+                    rel physics:body0 = </leapXELA/Geometry/palm>
+                    rel physics:body1 = </leapXELA/Geometry/palm/th_mp>
+                    point3f physics:localPos0 = (0.0480627, -0.013, 0.07)
+                    point3f physics:localPos1 = (0, 0, 0)
+                    quatf physics:localRot0 = (-8.326673e-17, -1.110223e-16, -1, 5.551115e-17)
+                    quatf physics:localRot1 = (1, 0, 0, 0)
+                    float physics:lowerLimit = -19.996227
+                    float physics:upperLimit = 119.97736
+                }
+
+                def "th_bs" (
+                    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                )
+                {
+                    point3f physics:centerOfMass = (0, 0, 0)
+                    float3 physics:diagonalInertia = (0.00000774918, 0.00000740667, 0.00000286333)
+                    float physics:mass = 0.003
+                    quatf physics:principalAxes = (0.49079776, 0.50317675, 0.4618698, 0.54093176)
+
+                    def PhysicsRevoluteJoint "th_axl" (
+                        prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                    )
+                    {
+                        uniform double mjc:actuatorfrcrange:max = 0.2196
+                        uniform double mjc:actuatorfrcrange:min = -0.2196
+                        uniform double mjc:damping = 0.2
+                        float newton:armature = 0.00149376
+                        float newton:damping = 0.0034906585
+                        float newton:friction = 0.02
+                        uniform token physics:axis = "Z"
+                        rel physics:body0 = </leapXELA/Geometry/palm/th_mp>
+                        rel physics:body1 = </leapXELA/Geometry/palm/th_mp/th_bs>
+                        point3f physics:localPos0 = (-0.0144, 3.035766e-18, 0.013)
+                        point3f physics:localPos1 = (0, 0, 0)
+                        quatf physics:localRot0 = (-0.5, 0.5, 0.5, -0.5)
+                        quatf physics:localRot1 = (1, 0, 0, 0)
+                        float physics:lowerLimit = -19.996227
+                        float physics:upperLimit = 119.97736
+                    }
+
+                    def "th_px" (
+                        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                    )
+                    {
+                        point3f physics:centerOfMass = (0.00144426, 0.0112332, 0.0144179)
+                        float3 physics:diagonalInertia = (0.0000525159, 0.0000507146, 0.0000320027)
+                        float physics:mass = 0.038
+                        quatf physics:principalAxes = (0.7143981, 0.67578405, 0.13459502, -0.12180101)
+
+                        over "th_px_collision_1" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "th_px_uspa44" (
+                            prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                            uniform int mjc:group = 3
+                            uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                            uniform double[] mjc:solref = [0.0001, 1]
+                            float newton:contactGap = 0
+                            float physics:density = 1000
+                        }
+
+                        over "th_px_uspa44_1" (
+                            prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                        )
+                        {
+                            uniform int mjc:group = 4
+                        }
+
+                        def PhysicsRevoluteJoint "th_mcp" (
+                            prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                        )
+                        {
+                            uniform double mjc:actuatorfrcrange:max = 0.2196
+                            uniform double mjc:actuatorfrcrange:min = -0.2196
+                            uniform double mjc:damping = 0.2
+                            float newton:armature = 0.00149376
+                            float newton:damping = 0.0034906585
+                            float newton:friction = 0.02
+                            uniform token physics:axis = "Z"
+                            rel physics:body0 = </leapXELA/Geometry/palm/th_mp/th_bs>
+                            rel physics:body1 = </leapXELA/Geometry/palm/th_mp/th_bs/th_px>
+                            point3f physics:localPos0 = (0.0145, 6.938894e-18, 0.019)
+                            point3f physics:localPos1 = (0, 0, 0)
+                            quatf physics:localRot0 = (-0.5, -0.5, 0.5, 0.5)
+                            quatf physics:localRot1 = (1, 0, 0, 0)
+                            float physics:lowerLimit = -16.100115
+                            float physics:upperLimit = 139.97359
+                        }
+
+                        def "th_ds" (
+                            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+                        )
+                        {
+                            point3f physics:centerOfMass = (-0.00210586, -0.0274158, 0.0145397)
+                            float3 physics:diagonalInertia = (0.000213149, 0.000206712, 0.0000556674)
+                            float physics:mass = 0.049
+                            quatf physics:principalAxes = (0.52138305, 0.52904004, -0.47097704, 0.47587502)
+
+                            over "th_ds_collision_1" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_uspa44" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                float physics:density = 1000
+                            }
+
+                            over "th_tip" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_tip_2" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_tip_3" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_tip_4" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_tip_5" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_tip_6" (
+                                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding:physics = </leapXELA/Physics/PhysicsMaterial_1>
+                                uniform int mjc:group = 3
+                                uniform double[] mjc:solimp = [0.999, 0.999, 0.001, 0.0001, 1]
+                                uniform double[] mjc:solref = [0.0001, 1]
+                                float newton:contactGap = 0
+                                uniform token physics:approximation = "convexHull"
+                                float physics:density = 1000
+                            }
+
+                            over "th_ds_uspa44_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_0" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_2" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_3" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_4" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_5" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_6" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_7" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_8" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_uSCuALHA_construction_line_9" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_2" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_3" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_4" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_5" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_6" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_7" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v1_construction_line_8" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v2_construction_line_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v2_construction_line_2" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v2_construction_line_3" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v2_construction_line_4" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v2_construction_line_5" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_v2_construction_line_6" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 4
+                            }
+
+                            over "th_tip_1" (
+                                prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                            )
+                            {
+                                uniform int mjc:group = 5
+                            }
+
+                            def PhysicsRevoluteJoint "th_ipl" (
+                                prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                            )
+                            {
+                                uniform double mjc:actuatorfrcrange:max = 0.2196
+                                uniform double mjc:actuatorfrcrange:min = -0.2196
+                                uniform double mjc:damping = 0.2
+                                float newton:armature = 0.00149376
+                                float newton:damping = 0.0034906585
+                                float newton:friction = 0.02
+                                uniform token physics:axis = "Z"
+                                rel physics:body0 = </leapXELA/Geometry/palm/th_mp/th_bs/th_px>
+                                rel physics:body1 = </leapXELA/Geometry/palm/th_mp/th_bs/th_px/th_ds>
+                                point3f physics:localPos0 = (0, 0.0446, 5.2041704e-18)
+                                point3f physics:localPos1 = (0, 0, 0)
+                                quatf physics:localRot0 = (-3.8387533e-17, -4.9960036e-16, -4.3368087e-19, -1)
+                                quatf physics:localRot1 = (1, 0, 0, 0)
+                                float physics:lowerLimit = -16.84496
+                                float physics:upperLimit = 107.716064
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+def PhysicsScene "PhysicsScene" (
+    prepend apiSchemas = ["NewtonSceneAPI", "MjcSceneAPI"]
+)
+{
+    uniform token mjc:compiler:angle = "radian"
+    uniform bool mjc:flag:eulerdamp = 0
+    uniform int mjc:option:ls_iterations = 8
+    uniform int newton:maxSolverIterations = 5
+    uniform int newton:timeStepsPerSecond = 100
+    vector3f physics:gravityDirection = (0, 0, -1)
+    float physics:gravityMagnitude = 9.81
+}
+

@@ -1,146 +1,344 @@
 # leap_xela_isaaclab
 
-An installable downstream Isaac Lab task package with a standard uv `src` layout.
+In-hand cube reorientation with the **LEAP-XELA hand** in Isaac Lab 3.0.
 
-The registered tasks are:
-- `LeapXelaIsaaclab-Reorient-Leap-Xela`
+The task is Isaac Lab's core manager-based Allegro reorientation task (`Isaac-Reorient-Cube-Allegro`) with the
+Allegro hand swapped for LEAP-XELA. The observations, actions, goal command, rewards, terminations, timestep and
+episode length are all inherited unchanged from `ReorientManagerEnvBaseCfg`. This package only supplies the hand, the
+cube and the hand-specific numbers.
 
-## Implement the Task
+| Task ID | Workflow | Agent |
+|---|---|---|
+| `LeapXelaIsaaclab-Reorient-Leap-Xela` | manager-based | RSL-RL PPO (Allegro's settings) |
 
-This project contains task scaffolding. Before running or training, replace `MISSING` configuration values and
-implement functions that raise `NotImplementedError`. Define the scene and robot assets, physics and timing,
-action and observation spaces, rewards, termination conditions, and reset behavior. Manager-based task terms live
-in the family's `mdp` package. Define assets in the scene configuration; direct environments inherit scene creation
-from the framework. If AMP is selected, implement reference-motion collection as well. Direct AMP tasks must also
-update observation history and supply `self.extras["amp_obs"]` on every step.
+The hand model comes from [leapXELA_model](https://github.com/mohammad200h/leapXELA_model) (MuJoCo/MJCF), converted
+to USD.
 
-Registrations and agent configurations are provided so you can build on the same structure as the runnable example.
+> **Status:** the task builds, registers and trains end to end on the default Newton/MJWarp backend (smoke-tested:
+> 5 PPO iterations, 64 envs). A full training run has not been done yet, and the other physics backends are untested.
 
 ## Installation
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then create the project environment. The default
-environment uses the Newton backend and does not install Isaac Sim:
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and an Isaac Lab 3.0 source checkout next to
+this project (`../IsaacLab`). `pyproject.toml` points to it through editable relative paths in `[tool.uv.sources]`, so
+update those if either folder moves.
 
 ```bash
 uv sync
 ```
 
-This project's `pyproject.toml` uses editable relative paths to an Isaac Lab source checkout. Update
-`[tool.uv.sources]` if either directory moves.
+The default environment uses the Newton backend and does not install Isaac Sim. For other backends or tools, add the
+matching extra, e.g. `uv run --extra isaacsim ...` or `uv run --extra rerun ...`. `pyproject.toml` lists them all.
 
-The project forwards every optional extra declared by the Isaac Lab package used to create it, including physics,
-rendering, visualizer, RL, teleoperation, and development features. Inspect `pyproject.toml` for the complete list and
-pass each required extra to `uv run`:
+The MuJoCo model is expected at `leapXELA_model/` in the project root (a separate git repository):
 
 ```bash
-# Standalone OV PhysX
-uv run --extra ovphysx isaaclab random_agent --task <TASK_NAME> physics=ovphysx
-
-# Isaac Sim with PhysX and RTX rendering
-uv run --extra isaacsim isaaclab random_agent --task <TASK_NAME> physics=isaacsim_physx
-
-# Isaac Sim with the Rerun visualizer
-uv run --extra isaacsim --extra rerun isaaclab random_agent --task <TASK_NAME> --viz rerun
+git clone git@github.com:mohammad200h/leapXELA_model.git
 ```
 
-The `all` extra forwards Isaac Lab's `all` selection. The `ov` extra installs both the `ovphysx` and `ovrtx` runtimes;
-you can also select either independently. Commit `pyproject.toml` and `uv.lock` so collaborators use the same
-environment.
-
-## Run the tasks
-
-Replace the placeholders below with a task listed above and a selected RL library.
+## Quick start
 
 ```bash
-# List this project's environments and their available presets
+# Check the task is registered and see its presets
 uv run isaaclab list_envs --show_presets
 
-# Exercise an environment without a trained policy
-uv run isaaclab zero_agent --task <TASK_NAME> --num_envs 16
-uv run isaaclab random_agent --task <TASK_NAME> --num_envs 16
+# Look at the environment (opens a window)
+uv run isaaclab zero_agent --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 16 --viz newton_gl
 
-# Train and play
-uv run isaaclab train --rl_library <RL_LIBRARY> --task <TASK_NAME>
-uv run isaaclab play --rl_library <RL_LIBRARY> --task <TASK_NAME> --checkpoint latest
-
-# Distributed training
-uv run isaaclab train_multigpu --rl_library <RL_LIBRARY> --task <TASK_NAME> --num_gpus 2
-
-# Benchmark startup, runtime, training, or play
-uv run isaaclab benchmark runtime --task <TASK_NAME> --num_envs 16 --num_steps 1000
-uv run isaaclab benchmark training --rl_library <RL_LIBRARY> --task <TASK_NAME> --max_iterations 10
+# Smoke test: a few training iterations, no window (about 30 s)
+uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 64 --max_iterations 5
 ```
 
-Use `physics=<PRESET>` to select one of the presets shown by `isaaclab list_envs`.
+All commands below are run from the project root. If `uv run` is unavailable, call the environment's executable
+directly, e.g. `.venv/bin/isaaclab train ...`.
 
-## Project structure
+## Viewing the environment and assets
 
-Task families live in `src/leap_xela_isaaclab/tasks`. Within a manager-based family, task-wide MDP terms live in `mdp`, while
-robot-specific scenes, registrations, and agent configurations live in `config/leap_xela`. Add another robot by
-creating a sibling of `config/leap_xela`; add another task by creating a sibling task-family directory.
+Nothing is drawn unless you pass `--viz` (short for `--visualizer`), so training runs without a window by default.
 
-## Project assets
+| `--viz` value | What it is | Install |
+|---|---|---|
+| `newton_gl` | Newton's OpenGL viewer, a desktop window | included (default environment) |
+| `rerun` | [Rerun](https://rerun.io) viewer, can scrub back through time | `--extra rerun` |
+| `viser` | Web viewer in the browser | `--extra viser` |
+| `kit` | Isaac Sim's viewport | `--extra isaacsim` and `physics=isaacsim_physx` |
 
-Keep project-owned USD files and related data under `src/leap_xela_isaaclab/assets/data`. The asset module exposes a
-stable path that works from an editable checkout and an installed wheel:
+Several can be combined without spaces, e.g. `--viz newton_gl,rerun`. Use `--max_visible_envs N` to draw only the first
+N environments when running many.
 
-```python
-from leap_xela_isaaclab.assets import LEAP_XELA_ISAACLAB_ASSETS_DIR
+### The full environment (hand, cube and goal marker)
 
-robot_usd_path = LEAP_XELA_ISAACLAB_ASSETS_DIR / "robots" / "my_robot.usd"
+```bash
+# Zero actions: the fingers go to the middle of their joint ranges and the cube settles in the palm
+uv run isaaclab zero_agent   --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 16 --viz newton_gl
+
+# Random actions: checks the joints move and the cube collides with the fingers
+uv run isaaclab random_agent --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 16 --viz newton_gl
+
+# With domain randomisation on
+uv run isaaclab random_agent --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 16 --viz newton_gl presets=randomized
 ```
 
-Keep asset configuration in the `leap_xela_isaaclab.assets` package and pass `str(robot_usd_path)` to configuration fields that
-expect a string. USD files are configured for Git LFS by the project's `.gitattributes`; install Git LFS before adding
-large binary assets.
+The cube with coloured faces beside the hand is the goal marker. Match its faces to the real cube's to read the target
+orientation. It is drawn only, so it has no physics.
+
+### The hand on its own
+
+`mjcf_to_usd.py` opens the converted hand USD in Newton's viewer without the task. Use the side panel to show the
+collision shapes and joints, which is the quickest way to check that the conversion kept the bodies, joints and
+colliders:
+
+```bash
+uv run python scripts/assets/mjcf_to_usd.py --view-only     # view the existing USD
+uv run python scripts/assets/mjcf_to_usd.py --cam-dist 0.3  # re-convert, then view closer up
+```
+
+### Inspecting and editing the USD in Isaac Sim
+
+Isaac Sim is the GUI for viewing **and editing** USD assets, physics included. It is not installed by default
+(`isaacsim[all,extscache]==6.2.0.0`, a download of several GB):
+
+```bash
+uv sync --extra isaacsim           # once
+uv run --extra isaacsim isaacsim   # launch the Isaac Sim app
+```
+
+The first launch can take more than ten minutes while it downloads extensions, and it asks you to accept the NVIDIA
+Omniverse EULA. Set `OMNI_KIT_ACCEPT_EULA=yes` to accept it without the prompt.
+
+**Viewing an asset:** use *File → Open* and pick one of these:
+
+- `src/leap_xela_isaaclab/assets/data/leap_xela/leapXELA.usda`: the hand
+- `src/leap_xela_isaaclab/assets/data/cube/cube.usda` or `goal_cube.usda`: the cubes
+
+The panels you need:
+
+| Panel | Use it to |
+|---|---|
+| **Stage** | Browse the prim tree: `/leapXELA/Geometry/palm/...` holds the links, collision meshes and joints |
+| **Property** | Read or change the selected prim: mass and inertia, joint limits, drive stiffness/damping, collider approximation |
+| **Layer** | See which file an edit is written to (see "Editing without losing your changes" below) |
+| Viewport *eye* menu → *Show By Type* → *Physics* | Draw colliders and joints on top of the meshes |
+| *Play* button | Simulate the asset on its own, to check it holds together and collides as expected |
+
+In USD, joint limits are stored in **degrees**, not radians. For example, `if_dip`'s upper limit reads `116.99...`.
+
+**Viewing the live training scene:** the Kit visualizer opens a running task in Isaac Sim's interface, with all the
+cloned envs in the Stage panel:
+
+```bash
+uv run --extra isaacsim isaaclab zero_agent --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 4 \
+    --viz kit physics=isaacsim_physx
+```
+
+This runs on Isaac Sim's PhysX rather than the default Newton/MJWarp backend, so the behaviour can differ slightly
+from training. Kit can't be combined with standalone `physics=ovphysx`.
+
+#### Editing without losing your changes
+
+`leapXELA.usda` and its `Payload/` files are **generated**. Rerunning `mjcf_to_usd.py` overwrites them, along with any
+edit saved into them. Keep your edits in a separate file that layers on top of the generated one instead:
+
+1. Create `src/leap_xela_isaaclab/assets/data/leap_xela/leap_xela_edits.usda`:
+
+   ```usda
+   #usda 1.0
+   (
+       defaultPrim = "leapXELA"
+       metersPerUnit = 1
+       kilogramsPerUnit = 1
+       upAxis = "Z"
+       subLayers = [@./leapXELA.usda@]
+   )
+   ```
+
+2. Open **`leap_xela_edits.usda`** in Isaac Sim, make your changes and save. The edits are written to this file only.
+   The Layer panel shows it as the edit target. `leapXELA.usda` stays untouched.
+3. Point the task at it in `assets/leap_xela.py`:
+
+   ```python
+   LEAP_XELA_USD_PATH = LEAP_XELA_ISAACLAB_ASSETS_DIR / "leap_xela" / "leap_xela_edits.usda"
+   ```
+
+Reconverting the MJCF now replaces only the base file, and your edits are applied on top of it. If the MJCF renames
+or removes a prim you edited, the edit no longer applies to anything.
+
+Before editing, check whether the change belongs in the config instead. These settings in `LEAP_XELA_CFG` are applied
+at spawn time and override whatever the USD says:
+
+- joint stiffness, damping, armature, friction and effort limit (`actuators`)
+- gravity and depenetration speed (`rigid_props`)
+- self-collision and solver iteration counts (`articulation_props`)
+
+Change those in Python, not in the USD. Use the USD for what the config can't set, such as collision shapes, masses,
+joint limits and joint axes.
+
+## Training
+
+Training uses RSL-RL PPO with the same settings as the Allegro task
+(`tasks/reorient/config/leap_xela/agents/rsl_rl_ppo_cfg.py`: `[512, 256, 128]` actor and critic, 24 steps per env,
+5000 iterations, γ = 0.998).
+
+### 1. Smoke test
+
+Run a few iterations first, so problems show up in seconds rather than hours:
+
+```bash
+uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 64 --max_iterations 5
+```
+
+It should print 5 "Learning iteration" blocks and end with `Training time: ...`. Short episodes and a success rate of 0
+are expected at this stage, because the untrained policy throws the cube.
+
+### 2. Full run
+
+```bash
+uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 4096
+```
+
+- `--num_envs`: the base config uses 8192. Lower it if you run out of GPU memory.
+- `--max_iterations N`: overrides the default of 5000.
+- `--seed N`: sets the random seed.
+- `--run_name NAME`: adds a suffix to the run folder name.
+- `presets=randomized`: trains with domain randomisation. Use it for a policy meant for the real hand.
+- `--viz newton_gl --max_visible_envs 16`: watches training live. This slows it down.
+
+Each run writes to `logs/rsl_rl/leap_xela_reorient/<date>_<time>[_run_name]/`. A checkpoint `model_<iteration>.pt`
+is saved every 50 iterations, and `params/` holds the exact env and agent configs used.
+
+### 3. Monitor progress
+
+```bash
+uv run tensorboard --logdir logs/rsl_rl/leap_xela_reorient
+```
+
+Then open <http://localhost:6006>. The most useful curves are:
+
+| Curve | What to look for |
+|---|---|
+| `Metrics/success_rate`, `Metrics/object_pose/consecutive_success` | Should rise. This is the actual goal: goals reached in a row. |
+| `Metrics/object_pose/orientation_error` | Should fall below the 0.2 rad success threshold |
+| `Episode_Termination/object_out_of_reach` | Should fall as the policy stops dropping the cube |
+| `Train/mean_episode_length` | Should grow towards the full 10 s (300 steps) |
+| `Policy/mean_std` (action std) | Should slowly shrink from 1.0 |
+
+Add `--logger wandb --log_project_name <project>` to log to Weights & Biases instead.
+
+### 4. Resume a run
+
+```bash
+# continue from the newest checkpoint of the newest run
+uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 4096 --checkpoint latest
+
+# or from a specific file
+uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 4096 \
+    --checkpoint logs/rsl_rl/leap_xela_reorient/<run>/model_1000.pt
+```
+
+### 5. Play a trained policy
+
+```bash
+uv run isaaclab play --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela --num_envs 16 \
+    --checkpoint latest --viz newton_gl --real-time
+```
+
+`--checkpoint` accepts `latest`, `best` or a path to a `.pt` file. Add `--video --video_length 300` to record a clip
+instead of watching live. Play mode uses its own camera (`VISUALIZER_CFG` in `leap_xela_common.py`). It is still a
+first guess, so adjust it if the hand is out of frame.
+
+### Presets
+
+Presets are Hydra overrides appended to the command:
+
+| Override | Effect |
+|---|---|
+| `presets=randomized` | Adds domain randomisation at every reset: hand and cube friction and mass, and joint stiffness/damping. The default resets only the cube pose and the finger positions. |
+| `physics=newton_mjwarp` | Newton with the MJWarp solver (**default**, the only backend tested) |
+| `physics=physx` | PhysX, picking Isaac Sim's PhysX or standalone OV PhysX depending on what is installed |
+| `physics=isaacsim_physx` | Isaac Sim PhysX (needs `--extra isaacsim`) |
+| `physics=ovphysx` | Standalone OV PhysX (needs `--extra ovphysx`) |
+
+Example: `uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela presets=randomized`.
+
+## Project layout
+
+```text
+leapXELA_model/                      MuJoCo model of the hand (separate repo, source for the USD)
+scripts/assets/
+  mjcf_to_usd.py                     MJCF -> USD conversion, plus a Newton viewer to check the result
+  make_cube_usd.py                   Writes the cube and goal-cube USDs
+src/leap_xela_isaaclab/
+  assets/
+    leap_xela.py                     LEAP_XELA_CFG: articulation, PD gains, home pose, fingertip bodies
+    cube.py                          CUBE_CFG (dynamic cube) and GOAL_MARKER_CFG (visual-only goal cube)
+    data/
+      leap_xela/leapXELA.usda        Hand USD (from mjcf_to_usd.py)
+      cube/{cube,goal_cube}.usda     Cube USDs (from make_cube_usd.py)
+      joint_and_actuator.json        Joint/actuator properties read from the MJCF
+  tasks/reorient/config/leap_xela/
+    __init__.py                      Gym registration
+    env_cfg.py                       LeapXelaReorientEnvCfg: scene, events, physics presets
+    leap_xela_common.py              Task-specific robot/cube configs and hand-specific numbers
+    agents/rsl_rl_ppo_cfg.py         PPO settings
+tests/test_registration.py           Checks the gym registration
+```
+
+`tasks/reorient/mdp/` contains unused template stubs. The task uses the core `isaaclab_tasks.core.reorient.mdp` terms.
+
+## Regenerating the assets
+
+```bash
+uv run python scripts/assets/mjcf_to_usd.py            # convert, then open the viewer
+uv run python scripts/assets/mjcf_to_usd.py --no-view  # convert only
+uv run python scripts/assets/make_cube_usd.py          # cube + goal cube
+```
+
+`mjcf_to_usd.py` converts `leapXELA_model/leapXela_generated_mjx_CoACD.xml` as-is. The palm therefore keeps its
+original offset from the asset origin. This is fine for this task, because resets only rewrite joint positions and
+never the hand's root pose. It would matter for an event that resets the hand's root pose.
+
+## How the hand maps from MuJoCo
+
+All 16 joints share one implicit PD actuator group with the MJCF values:
+
+| MJCF | Isaac Lab | Value |
+|---|---|---|
+| `<position kp>` | `stiffness` | 3.0 N·m/rad |
+| `<joint damping>` | `damping` | 0.2 N·m·s/rad |
+| `<joint armature>` | `armature` | 0.00149376 kg·m² |
+| `<joint frictionloss>` | `friction` | 0.02 N·m |
+| `actuatorfrcrange` | `joint_effort_limit` | 0.2196 N·m |
+
+These values are read from `joint_and_actuator.json`. `get_joint_and_actuator_prop(mujoco=True)` reads them straight
+from the MJCF instead and gives the same numbers.
+
+The joint order is fixed (`joint_ordering=JOINT_NAMES`), so actions and observations line up on every backend:
+`if_*`, `mf_*`, `rf_*`, then `th_*`.
+
+## Differences from the Allegro task
+
+Everything in the MDP is Allegro's except these settings in `leap_xela_common.py` and `env_cfg.py`:
+
+| Setting | Allegro | LEAP-XELA | Why |
+|---|---|---|---|
+| Hand height | 0.5 m | 0.25 m (`FLOOR_Z_OFFSET`) | The MJCF scene's floor was at −0.25 m |
+| Goal position = cube spawn + | (0, 0, −0.04) | (0.01, 0, −0.02) (`CUBE_REST_OFFSET`) | Where the cube comes to rest in the LEAP palm |
+| `object_out_of_reach` threshold | 0.24 m | 0.12 m | With the goal only 0.28 m up, a cube on the floor would sit right at 0.24 m |
+| Hand-link gravity | off | off (same as Allegro) | The weak sim PD gains (kp=3) would otherwise sag; the real hand's servos hold their targets |
+| MJWarp `njmax` | 80 | 120 | More constraint rows for LEAP (an estimate; raise it if MJWarp reports overflow) |
+
+**Checked in sim** (16 envs, hand held at the home pose for 3 s): the cube settles within 1.5 cm of the goal on
+average (2.6 cm at most) and stays in the palm. The play-mode camera (`VISUALIZER_CFG`) is still a first guess.
 
 ## Development
-
-Run the registration test and code-quality checks through the project environment:
 
 ```bash
 uv run pytest
 uv run pre-commit run --all-files
+uv run isaaclab --editor     # write pyrightconfig.json for VS Code (Pylance) or Cursor (basedpyright)
 ```
 
-The test helpers under `source/isaaclab_tasks/test` in the Isaac Lab repository are not part of the installed
-`isaaclab_tasks` package. Keep test fixtures in this project and use public Isaac Lab APIs. If you copy
-`env_test_utils.py`, it becomes vendored code whose upstream changes you must track.
+If ROS is sourced in your shell, pytest may fail with `ModuleNotFoundError: No module named 'lark'` from a ROS pytest
+plugin. Run it with ROS removed from the path: `env -u PYTHONPATH uv run pytest`.
 
-To configure VS Code or Cursor, run the `setup_python_env` task or invoke its command directly:
-
-```bash
-uv run isaaclab --editor
-```
-
-The setup command selects the active interpreter and writes a git-ignored `pyrightconfig.json`. The resulting
-configuration inherits the project's checked-in Pyright settings and adds the Isaac Sim extensions, project `src` root,
-and any Isaac Lab packages discovered in the active Python environment. This supports both Pylance in VS Code and
-basedpyright in Cursor.
-
-In VS Code, use Pylance and select the interpreter that ran the setup command. In Cursor, install the
-[basedpyright extension](https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright) instead of
-Pylance, select the same interpreter, and reload the window. Both language servers read `pyrightconfig.json`.
-
-When using the `isaacsim` extra, include it while generating the editor configuration so the command can discover the
-Isaac Sim installation:
-
-```bash
-uv run --extra isaacsim isaaclab --editor
-```
-
-For an Isaac Sim binaries installation that is not available in the project environment, provide its path explicitly:
-
-```bash
-# Linux
-uv run isaaclab --editor --isaac_path <isaac-sim-path>
-
-# Windows
-uv run isaaclab --editor --isaac_path <isaac-sim-path>
-```
-
-## Troubleshooting
-
-If Pylance or basedpyright cannot resolve modules, confirm that the selected interpreter matches the one used to run the
-setup command, then reload the editor window. To add a missing extension or reduce indexing memory, edit the `extraPaths`
-array in the root `pyrightconfig.json`; remove simulator extension directories that the project does not use.
+USD files are tracked with Git LFS (see `.gitattributes`). Install Git LFS before adding large binary assets.

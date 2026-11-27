@@ -1,0 +1,7 @@
+{
+    "stiffness": 3.0,
+    "damping": 0.2,
+    "armature": 0.00149376,
+    "friction": 0.02,
+    "joint_effort_limit": 0.2196
+}

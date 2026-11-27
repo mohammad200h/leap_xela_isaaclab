@@ -1,0 +1,691 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "MuJoCo USD Converter v0.6.1"
+    }
+    defaultPrim = "leapXELA"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "leapXELA"
+{
+    def Scope "Materials"
+    {
+        def Material "black" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/black>
+        )
+        {
+        }
+
+        def Material "col" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/col>
+        )
+        {
+        }
+
+        def Material "orange" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/orange>
+        )
+        {
+        }
+    }
+
+    over "Geometry"
+    {
+        over "palm"
+        {
+            over "palm_visual_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_6" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_8" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_9" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_10" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_11" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_12" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_visual_13" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/black>
+            }
+
+            over "palm_collision_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/col>
+            }
+
+            over "palm_collision_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/col>
+            }
+
+            over "palm_collision_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/col>
+            }
+
+            over "palm_collision_7" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/col>
+            }
+
+            over "palm_collision_8" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/col>
+            }
+
+            over "palm_collision_10" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/col>
+            }
+
+            over "uspa46_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/orange>
+            }
+
+            over "uspa46_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/orange>
+            }
+
+            over "uspa46_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/orange>
+            }
+
+            over "if_bs_uspa44" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/orange>
+            }
+
+            over "mf_bs_uspa44" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/orange>
+            }
+
+            over "rf_bs_uspa44" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </leapXELA/Materials/orange>
+            }
+
+            over "if_bs"
+            {
+                over "if_bs_visual" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </leapXELA/Materials/black>
+                }
+
+                over "if_px"
+                {
+                    over "if_px_visual" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/black>
+                    }
+
+                    over "if_px_collision_1" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/col>
+                    }
+
+                    over "if_px_uspa44" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/orange>
+                    }
+
+                    over "if_md"
+                    {
+                        over "if_md_visual" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/black>
+                        }
+
+                        over "if_md_collision_5" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/col>
+                        }
+
+                        over "if_md_uspa44" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/orange>
+                        }
+
+                        over "if_ds"
+                        {
+                            over "fingertop_unfied" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/black>
+                            }
+
+                            over "if_ds_collision_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/col>
+                            }
+
+                            over "if_tip" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "if_ds_tip_2" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "if_ds_tip_3" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "if_ds_tip_4" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "if_ds_tip_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "if_ds_tip_6" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+                        }
+                    }
+                }
+            }
+
+            over "mf_bs"
+            {
+                over "mf_bs_visual" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </leapXELA/Materials/black>
+                }
+
+                over "mf_px"
+                {
+                    over "mf_px_visual" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/black>
+                    }
+
+                    over "mf_px_collision_1" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/col>
+                    }
+
+                    over "mf_px_uspa44" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/orange>
+                    }
+
+                    over "mf_md"
+                    {
+                        over "mf_md_visual" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/black>
+                        }
+
+                        over "mf_md_collision_5" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/col>
+                        }
+
+                        over "mf_md_uspa44" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/orange>
+                        }
+
+                        over "mf_ds"
+                        {
+                            over "mf_ds_visual" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/black>
+                            }
+
+                            over "mf_ds_collision_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/col>
+                            }
+
+                            over "mf_tip" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "mf_ds_tip_2" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "mf_ds_tip_3" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "mf_ds_tip_4" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "mf_ds_tip_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "mf_ds_tip_6" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+                        }
+                    }
+                }
+            }
+
+            over "rf_bs"
+            {
+                over "rf_bs_visual" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </leapXELA/Materials/black>
+                }
+
+                over "rf_px"
+                {
+                    over "rf_px_visual" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/black>
+                    }
+
+                    over "rf_px_collision_1" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/col>
+                    }
+
+                    over "rf_px_uspa44" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/orange>
+                    }
+
+                    over "rf_md"
+                    {
+                        over "rf_md_visual" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/black>
+                        }
+
+                        over "rf_md_collision_5" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/col>
+                        }
+
+                        over "rf_md_uspa44" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/orange>
+                        }
+
+                        over "rf_ds"
+                        {
+                            over "rf_ds_visual" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/black>
+                            }
+
+                            over "rf_ds_collision_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/col>
+                            }
+
+                            over "rf_tip" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "rf_ds_tip_2" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "rf_ds_tip_3" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "rf_ds_tip_4" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "rf_ds_tip_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "rf_ds_tip_6" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+                        }
+                    }
+                }
+            }
+
+            over "th_mp"
+            {
+                over "th_mp_visual" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </leapXELA/Materials/black>
+                }
+
+                over "th_mp_collision" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </leapXELA/Materials/col>
+                }
+
+                over "th_bs"
+                {
+                    over "th_bs_visual_1" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/black>
+                    }
+
+                    over "th_bs_visual_2" (
+                        prepend apiSchemas = ["MaterialBindingAPI"]
+                    )
+                    {
+                        rel material:binding = </leapXELA/Materials/black>
+                    }
+
+                    over "th_px"
+                    {
+                        over "th_px_visual_1" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/black>
+                        }
+
+                        over "th_px_collision_1" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/col>
+                        }
+
+                        over "th_px_uspa44" (
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding = </leapXELA/Materials/orange>
+                        }
+
+                        over "th_ds"
+                        {
+                            over "th_ds_visual" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/black>
+                            }
+
+                            over "th_ds_collision_1" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/col>
+                            }
+
+                            over "th_ds_uspa44" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "th_tip" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "th_ds_tip_2" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "th_ds_tip_3" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "th_ds_tip_4" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "th_ds_tip_5" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+
+                            over "th_ds_tip_6" (
+                                prepend apiSchemas = ["MaterialBindingAPI"]
+                            )
+                            {
+                                rel material:binding = </leapXELA/Materials/orange>
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

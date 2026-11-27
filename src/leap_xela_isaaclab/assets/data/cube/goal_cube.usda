@@ -1,0 +1,51 @@
+#usda 1.0
+(
+    defaultPrim = "Cube"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Cube"
+{
+    def Mesh "visual" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        float3[] extent = [(-0.0385, -0.0385, -0.0385), (0.0385, 0.0385, 0.0385)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+        rel material:binding = </Cube/Looks/FaceColors>
+        normal3f[] normals = [(1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1)] (
+            interpolation = "faceVarying"
+        )
+        point3f[] points = [(0.0385, -0.0385, -0.0385), (0.0385, 0.0385, -0.0385), (0.0385, 0.0385, 0.0385), (0.0385, -0.0385, 0.0385), (-0.0385, -0.0385, -0.0385), (-0.0385, -0.0385, 0.0385), (-0.0385, 0.0385, 0.0385), (-0.0385, 0.0385, -0.0385), (-0.0385, 0.0385, -0.0385), (-0.0385, 0.0385, 0.0385), (0.0385, 0.0385, 0.0385), (0.0385, 0.0385, -0.0385), (-0.0385, -0.0385, -0.0385), (0.0385, -0.0385, -0.0385), (0.0385, -0.0385, 0.0385), (-0.0385, -0.0385, 0.0385), (-0.0385, -0.0385, 0.0385), (0.0385, -0.0385, 0.0385), (0.0385, 0.0385, 0.0385), (-0.0385, 0.0385, 0.0385), (-0.0385, -0.0385, -0.0385), (-0.0385, 0.0385, -0.0385), (0.0385, 0.0385, -0.0385), (0.0385, -0.0385, -0.0385)]
+        color3f[] primvars:displayColor = [(0.9, 0.15, 0.15), (0.45, 0.05, 0.05), (0.15, 0.8, 0.2), (0.05, 0.4, 0.1), (0.15, 0.35, 0.95), (0.05, 0.15, 0.45)] (
+            interpolation = "uniform"
+        )
+        uniform token subdivisionScheme = "none"
+    }
+
+    def "Looks"
+    {
+        def Material "FaceColors"
+        {
+            token outputs:surface.connect = </Cube/Looks/FaceColors/PreviewSurface.outputs:surface>
+
+            def Shader "PreviewSurface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Cube/Looks/FaceColors/ColorReader.outputs:result>
+                float inputs:roughness = 0.6
+                token outputs:surface
+            }
+
+            def Shader "ColorReader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float3"
+                token inputs:varname = "displayColor"
+                color3f outputs:result
+            }
+        }
+    }
+}
+
