@@ -18,6 +18,11 @@ def test_task_registrations():
             "env_cfg_entry_point": "leap_xela_isaaclab.tasks.reorient.config.leap_xela.env_cfg:LeapXelaReorientEnvCfg",
             "default_agent": "rsl_rl",
         },
+        "LeapXelaIsaaclab-Reorient-Leap-Xela-Touch": {
+            "entry_point": "leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
+            "env_cfg_entry_point": "leap_xela_isaaclab.tasks.reorient.config.leap_xela.touch_env_cfg:LeapXelaTouchReorientEnvCfg",
+            "default_agent": "rsl_rl",
+        },
     }
 
     for task_id, expected_values in expected.items():

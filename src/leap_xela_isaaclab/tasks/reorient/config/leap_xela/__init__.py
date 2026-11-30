@@ -22,3 +22,15 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:LeapXelaReorientPPORunnerCfg",
     },
 )
+
+# Lesson 12: the same task with XELA fingertip touch (4 fingertips x 24 taxels) in the policy observation.
+gym.register(
+    id="LeapXelaIsaaclab-Reorient-Leap-Xela-Touch",
+    entry_point="leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.touch_env_cfg:LeapXelaTouchReorientEnvCfg",
+        "default_agent": "rsl_rl",
+        "rsl_rl_cfg_entry_point": f"{__name__}.touch_env_cfg:LeapXelaTouchPPORunnerCfg",
+    },
+)

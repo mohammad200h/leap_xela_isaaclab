@@ -256,7 +256,7 @@ Presets are Hydra overrides appended to the command:
 
 | Override | Effect |
 |---|---|
-| `presets=randomized` | Adds domain randomisation at every reset: hand and cube friction and mass, and joint stiffness/damping. The default resets only the cube pose and the finger positions. |
+| `presets=randomized` | Adds domain randomisation at every reset: hand and cube friction (0.7–1.3 per shape, replacing the fixed 1.0), hand mass (×0.95–1.05), cube mass (×0.4–1.6), joint stiffness (×0.3–3.0) and damping (×0.75–1.5). Restitution is set to 0, the cube's included. The default resets only the cube pose and the finger positions, with friction fixed at 1.0. |
 | `physics=newton_mjwarp` | Newton with the MJWarp solver (**default**, the only backend tested) |
 | `physics=physx` | PhysX, picking Isaac Sim's PhysX or standalone OV PhysX depending on what is installed |
 | `physics=isaacsim_physx` | Isaac Sim PhysX (needs `--extra isaacsim`) |
@@ -332,7 +332,9 @@ Everything in the MDP is Allegro's except these settings in `leap_xela_common.py
 | Hand-link gravity | off | off (same as Allegro) | The weak sim PD gains (kp=3) would otherwise sag; the real hand's servos hold their targets |
 | MJWarp `njmax` | 80 | 250 | LEAP requested up to 190 constraint rows; at 120 MJWarp overflowed and silently dropped contacts |
 | Reset `joint_position_noise` | 0.2 | 0.05 | A fraction of each joint's range, not radians. LEAP's ~133° finger ranges made 0.2 curl the fingers into the spawning cube and launch it (cube > 1 m/s in 25.6% of resets, vs 2.9% at 0.05) |
-| PPO action std | uncapped | capped at 1.0 (`std_range`) | The first run's std drifted to 2.8; actions are clamped to [-1, 1], so the extra std only made the fingers slam between limits |
+| Contact friction (hand and cube) | asset values | 1.0, set once at startup (`robot_friction`, `object_friction` events) | The MJCF gives the hand links 0.2, the fingertip pads 0.5 and the cube 0.3. With those, rotations slip and the policy only learns to hold the cube (goals per episode at iteration 2000: 0.03–0.14, orientation error stuck at ~1.65 rad). With 1.0: 0.26 / 0.22 over 2 seeds, learning from iteration ~500; Allegro gets 0.115 / 0.087. Is 1.0 right for the real fingertips? Not yet checked |
+| PPO `entropy_coef` | 0.002 | 0.001 | At 0.002 the action std ran away (1.0 → 2.8 by iteration 2000, 3.9 by 4000); at 0 it collapsed to 0.2 and learning stopped. At 0.001 it stayed between 0.8 and 1.3 in all 8 runs |
+| PPO `gamma` | 0.998 | 0.99 | Best mean over 3 seeds (0.073 vs 0.055 goals per episode at iteration 2000, at the old friction). It is also what Isaac Lab's Direct Allegro config uses |
 | PPO `clip_actions` | none | 1.0 | Keeps the raw actions that feed the `last_action` obs and the `action_l2` penalty bounded |
 | `non_finite_state` termination | none | on, as a time-out | MJWarp very rarely blows up one env (NaN state; once per few hundred million steps). The env's episode ends, its reward for that step is 0 (`NanSafeRewardManager`), and the run continues instead of RSL-RL stopping on the NaN. Count: `Episode_Termination/non_finite_state` |
 

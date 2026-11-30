@@ -59,7 +59,7 @@ class LeapXelaReorientSceneCfg(ReorientSceneBaseCfg):
 
 @configclass
 class LeapXelaResetEventCfg:
-    """Only the per-episode state reset, with no domain randomization."""
+    """The per-episode state reset plus a fixed friction of 1.0 set at startup; no domain randomization."""
 
     reset_object = EventTerm(
         func = mdp.reset_root_state_with_random_orientation,
@@ -84,6 +84,35 @@ class LeapXelaResetEventCfg:
             "joint_position_noise": 0.05,
             "joint_velocity_noise": 0.0,  # [rad/s]
         }
+    )
+
+    # Not in Allegro: contact friction 1.0 on every hand and cube shape, set once at startup.
+    # The assets carry the MJCF values (hand links/palm 0.2, fingertip pads 0.5, cube 0.3). With those,
+    # rotation attempts slip and the policy learns only to hold the cube: goals per episode at iteration
+    # 2000 were 0.03-0.14 (orientation error stuck ~1.65 rad). With 1.0: 0.26 / 0.22 (2 seeds), learning
+    # from iteration ~500 (Allegro: 0.115 / 0.087). Restitution keeps the asset values (hand 0, cube 0.3).
+    # Under presets=randomized the per-reset material terms below overwrite these at every reset.
+    robot_friction = EventTerm(
+        func = mdp.randomize_rigid_body_material,
+        mode = "startup",
+        params = {
+            "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+            "static_friction_range": (1.0, 1.0),
+            "dynamic_friction_range": (1.0, 1.0),
+            "restitution_range": (0.0, 0.0),
+            "num_buckets": 1,
+        },
+    )
+    object_friction = EventTerm(
+        func = mdp.randomize_rigid_body_material,
+        mode = "startup",
+        params = {
+            "asset_cfg": SceneEntityCfg("object", body_names=".*"),
+            "static_friction_range": (1.0, 1.0),
+            "dynamic_friction_range": (1.0, 1.0),
+            "restitution_range": (0.3, 0.3),
+            "num_buckets": 1,
+        },
     )
 
 @configclass
