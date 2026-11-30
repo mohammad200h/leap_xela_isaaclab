@@ -34,3 +34,28 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{__name__}.touch_env_cfg:LeapXelaTouchPPORunnerCfg",
     },
 )
+
+# Lessons 13-16: Success Guided Sampling (arXiv:2610.12465). Same env class as the base task; only the command
+# term differs (see sgs_env_cfg.py). Both need the bank: build it once with scripts/sgs/make_bank.py.
+gym.register(
+    id="LeapXelaIsaaclab-Reorient-Leap-Xela-SGS",
+    entry_point="leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.sgs_env_cfg:LeapXelaSGSReorientEnvCfg",
+        "default_agent": "rsl_rl",
+        "rsl_rl_cfg_entry_point": f"{__name__}.sgs_env_cfg:LeapXelaSGSPPORunnerCfg",
+    },
+)
+
+# The paper's baseline: the same bank, every configuration equally likely.
+gym.register(
+    id="LeapXelaIsaaclab-Reorient-Leap-Xela-SGS-BankUniform",
+    entry_point="leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.sgs_env_cfg:LeapXelaBankUniformReorientEnvCfg",
+        "default_agent": "rsl_rl",
+        "rsl_rl_cfg_entry_point": f"{__name__}.sgs_env_cfg:LeapXelaBankUniformPPORunnerCfg",
+    },
+)

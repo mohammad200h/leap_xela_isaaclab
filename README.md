@@ -9,7 +9,10 @@ cube and the hand-specific numbers.
 
 | Task ID | Workflow | Agent |
 |---|---|---|
-| `LeapXelaIsaaclab-Reorient-Leap-Xela` | manager-based | RSL-RL PPO (Allegro's settings) |
+| `LeapXelaIsaaclab-Reorient-Leap-Xela` | manager-based | RSL-RL PPO (Allegro's settings, tuned: see below) |
+| `LeapXelaIsaaclab-Reorient-Leap-Xela-Touch` | manager-based, + XELA fingertip touch in the observation | RSL-RL PPO |
+| `LeapXelaIsaaclab-Reorient-Leap-Xela-SGS` | manager-based, start + first goal chosen by [SGS](#success-guided-sampling-sgs) | RSL-RL PPO (same settings) |
+| `LeapXelaIsaaclab-Reorient-Leap-Xela-SGS-BankUniform` | as above, but every bank configuration equally likely (baseline) | RSL-RL PPO (same settings) |
 
 The hand model comes from [leapXELA_model](https://github.com/mohammad200h/leapXELA_model) (MuJoCo/MJCF), converted
 to USD.
@@ -175,9 +178,9 @@ joint limits and joint axes.
 
 ## Training
 
-Training uses RSL-RL PPO with the same settings as the Allegro task
-(`tasks/reorient/config/leap_xela/agents/rsl_rl_ppo_cfg.py`: `[512, 256, 128]` actor and critic, 24 steps per env,
-5000 iterations, γ = 0.998).
+Training uses RSL-RL PPO with the Allegro task's settings (`tasks/reorient/config/leap_xela/agents/rsl_rl_ppo_cfg.py`:
+`[512, 256, 128]` actor and critic, 24 steps per env, 5000 iterations), except `entropy_coef` 0.001, γ = 0.99 and
+`clip_actions` 1.0. See [Differences from the Allegro task](#differences-from-the-allegro-task) for why.
 
 ### 1. Smoke test
 
@@ -264,6 +267,107 @@ Presets are Hydra overrides appended to the command:
 
 Example: `uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela presets=randomized`.
 
+## Success Guided Sampling (SGS)
+
+SGS is from *A Balanced Data Diet: Addressing the Exploration Bottleneck in Mega-Scale RL for Robot Control*
+(Zhang, Guaman Castro, Yin et al., CoRL 2026, [arXiv:2610.12465](https://arxiv.org/abs/2610.12465)). It changes
+**which tasks the policy practises**, not how they are scored. The policy learns most from tasks it solves about
+half the time, so SGS draws those most often.
+
+A *task configuration* here is a pair: the cube's start orientation and its first goal orientation. A fixed **bank**
+of 8192 configurations is built once, in three equal families:
+
+| Family | Start | First goal |
+|---|---|---|
+| `near_goal` | an orientation the cube rests in on a still hand | 0.3–0.8 rad away from the start (easy) |
+| `stable` | an orientation the cube rests in on a still hand | anywhere |
+| `uniform` | anywhere (the cube may roll off) | anywhere: the original task |
+
+At every episode reset, the SGS command records whether the finished episode reached its first goal, and draws the
+next configuration for that env from those success rates. Everything else is the base task: observations, actions,
+**rewards**, terminations and physics. Goals after the first one are drawn uniformly, as in the base task. The code
+is in `tasks/reorient/sgs/` (`bank.py`, `sampler.py`, `command.py`) and `config/leap_xela/sgs_env_cfg.py`.
+
+### 1. Build the bank (once)
+
+```bash
+CUDA_VISIBLE_DEVICES=1 uv run python scripts/sgs/make_bank.py
+```
+
+This takes about a minute. It drops 16384 cubes onto a hand held at home, keeps the orientations they come to rest
+in, drops those again, and keeps the ones that stay put. It writes three files to
+`src/leap_xela_isaaclab/assets/data/sgs/`:
+
+- `bank.pt`: the training bank, 8192 configurations, a third per family
+- `eval_bank.pt`: 1024 uniform-only configurations (the original task) from another seed, for evaluation
+- `still_hand.pt`: the raw drop results
+
+Expect about 62 % of the first drops and about 87 % of the second drops to settle. Without a bank, the SGS tasks stop
+at startup with `SGS bank not found ... Build it once with: uv run python scripts/sgs/make_bank.py`.
+
+**Rebuild the bank whenever the physics changes** (friction, cube size or rest offset, the hand's home pose): which
+starts count as "stable" depends on it, and an old bank keeps being used without a warning. Options:
+`--num_configs` (32768 is the paper's size), `--near_goal_angle LO HI`, `--seed`.
+
+### 2. Smoke test
+
+```bash
+CUDA_VISIBLE_DEVICES=1 uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela-SGS \
+    --num_envs 256 --max_iterations 5 --viz none
+```
+
+The startup printout should show `object_pose | SGSReorientCommand`, and each iteration should log `SGS/...` values.
+
+### 3. Train
+
+Run the base task, the bank sampled uniformly and SGS with the same seed and env count, so the only difference is
+how configurations are sampled:
+
+```bash
+# one GPU each
+CUDA_VISIBLE_DEVICES=0 uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela-SGS-BankUniform --num_envs 8192 --viz none --seed 0
+CUDA_VISIBLE_DEVICES=1 uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Reorient-Leap-Xela-SGS             --num_envs 8192 --viz none --seed 0
+
+# or both GPUs for one run: --num_envs is PER GPU (8192 each = 16384 in total)
+uv run isaaclab train_multigpu --num_gpus 2 --task LeapXelaIsaaclab-Reorient-Leap-Xela-SGS --num_envs 8192 --viz none --seed 0
+```
+
+Runs write to `logs/rsl_rl/leap_xela_reorient_sgs/` and `logs/rsl_rl/leap_xela_reorient_bank_uniform/`. With
+several GPUs, each GPU process keeps its own success statistics and draws its own configurations; they are not shared
+between GPUs.
+
+### 4. Monitor
+
+```bash
+uv run tensorboard --logdir logs/rsl_rl
+```
+
+| Curve | Meaning |
+|---|---|
+| `SGS/success_<family>` | Share of recently finished episodes of that family that reached their first goal |
+| `SGS/mass_<family>` | The sampler's total probability for that family. ⅓ each at the start; SGS moves mass towards the family nearest a 50 % success rate |
+| `SGS/share_<family>` | What this step's resets actually drew. Noisy, because few envs reset per step |
+| `SGS/configs_tried` | Fraction of the bank played at least once |
+| `SGS/p_mean_tried` | Mean success rate over the configurations tried so far |
+
+**Don't compare runs by their training reward or `Metrics/success_rate`.** Each run trains on a different mix of
+tasks, and SGS plays more of the easy `near_goal` family, so its training numbers look better whether or not the
+policy is.
+
+### 5. Evaluate
+
+Score every run on the same thing: `eval_bank.pt`, fresh uniform starts and goals (the original task), deterministic
+policy.
+
+```bash
+uv run python scripts/sgs/evaluate.py --checkpoint logs/rsl_rl/leap_xela_reorient_sgs/<run>/model_4999.pt
+uv run python scripts/sgs/evaluate.py --checkpoint logs/rsl_rl/leap_xela_reorient/<run>/model_4999.pt   # base task, for comparison
+```
+
+It prints JSON with `first_goal_success` (share of episodes that reach their first goal: SGS's own success signal) and
+`goals_per_episode` (what the task's reward keeps asking for). Compare runs by these. Options: `--num_envs`
+(default 1024), `--episodes_per_env` (default 3), `--device`, `--presets randomized`.
+
 ## Project layout
 
 ```text
@@ -271,6 +375,9 @@ leapXELA_model/                      MuJoCo model of the hand (separate repo, so
 scripts/assets/
   mjcf_to_usd.py                     MJCF -> USD conversion, plus a Newton viewer to check the result
   make_cube_usd.py                   Writes the cube and goal-cube USDs
+scripts/sgs/
+  make_bank.py                       Builds the SGS bank and the eval bank (needs a running sim)
+  evaluate.py                        Scores a checkpoint on eval_bank.pt
 src/leap_xela_isaaclab/
   assets/
     leap_xela.py                     LEAP_XELA_CFG: articulation, PD gains, home pose, fingertip bodies
@@ -279,11 +386,17 @@ src/leap_xela_isaaclab/
       leap_xela/leapXELA.usda        Hand USD (from mjcf_to_usd.py)
       cube/{cube,goal_cube}.usda     Cube USDs (from make_cube_usd.py)
       joint_and_actuator.json        Joint/actuator properties read from the MJCF
+      sgs/{bank,eval_bank}.pt        SGS banks (from scripts/sgs/make_bank.py)
   tasks/reorient/config/leap_xela/
     __init__.py                      Gym registration
     env_cfg.py                       LeapXelaReorientEnvCfg: scene, events, physics presets
+    sgs_env_cfg.py                   The SGS variants: the base task with the SGS command
     leap_xela_common.py              Task-specific robot/cube configs and hand-specific numbers
     agents/rsl_rl_ppo_cfg.py         PPO settings
+  tasks/reorient/sgs/
+    bank.py                          TaskBank, make_bank, measure_still_hand
+    sampler.py                       The SGS sampler (per-configuration success history -> probabilities)
+    command.py                       SGSReorientCommand: records outcomes and draws configurations at reset
 tests/test_registration.py           Checks the gym registration
 ```
 
