@@ -7,5 +7,6 @@ from isaaclab.envs.mdp import *  # noqa: F401, F403
 
 from .events import reset as reset
 from .observations import observation as observation
+from .rewards import orientation_closeness as orientation_closeness
 from .rewards import reward as reward
 from .terminations import non_finite_state as non_finite_state
