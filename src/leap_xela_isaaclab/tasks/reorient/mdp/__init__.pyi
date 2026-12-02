@@ -6,6 +6,7 @@
 from isaaclab.envs.mdp import *  # noqa: F401, F403
 
 from .events import reset as reset
+from .events import reset_cube_flat_with_random_face_and_yaw as reset_cube_flat_with_random_face_and_yaw
 from .observations import observation as observation
 from .rewards import orientation_closeness as orientation_closeness
 from .rewards import reward as reward

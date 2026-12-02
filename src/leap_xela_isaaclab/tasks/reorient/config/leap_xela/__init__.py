@@ -82,3 +82,16 @@ for variant_name, (env_cfg_name, agent_cfg_name) in REWARD_VARIANTS.items():
             "rsl_rl_cfg_entry_point": f"{__name__}.reward_variants_env_cfg:{agent_cfg_name}",
         },
     )
+
+# Cube start: the cube lies flat on a random face, square to the hand, instead of a fully random orientation,
+# which tips 24% of cubes off the palm within 1 s of reset (see cube_start_env_cfg.py).
+gym.register(
+    id="LeapXelaIsaaclab-Reorient-Leap-Xela-FlatStart",
+    entry_point="leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.cube_start_env_cfg:LeapXelaFlatStartEnvCfg",
+        "default_agent": "rsl_rl",
+        "rsl_rl_cfg_entry_point": f"{__name__}.cube_start_env_cfg:LeapXelaCubeStartPPORunnerCfg",
+    },
+)
