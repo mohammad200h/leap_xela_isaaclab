@@ -18,8 +18,11 @@ authors = [
 ]
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "colorama>=0.4.6",
+    "imageio>=2.37.2",
     "isaaclab-dev[rsl-rl]",
     "mujoco-usd-converter>=0.6.1",
+    "tabulate>=0.10.0",
 ]
 
 [project.entry-points."isaaclab.tasks"]
