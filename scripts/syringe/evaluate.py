@@ -10,6 +10,11 @@ Plays the policy without exploration noise for one episode per environment and r
     thumb_tip_share    share of the work done on the plunger that came from the thumb's last link. A policy can
                        earn the full reward by pushing with another finger, and only this number shows it.
     push_share         the same share for every link that did at least 1% of the work
+    housing_net_slide_mm                how far the gripped point of the barrel ended up from where it started,
+                                        along the palm
+    housing_path_mm                     total distance that point travelled along the palm, back and forth
+    housing_speed_while_pushing_mm_s    its average speed along the palm while the plunger is going in. A
+                                        perfect push holds the housing still, so this should be near 0.
 
 ``--plunger_damping`` makes the plunger harder to push than it was in training, to test how robust the policy is.
 """
@@ -91,6 +96,66 @@ def work_on_plunger_per_link(env: ManagerBasedRLEnv) -> torch.Tensor:
     return pushing_force * inward_speed * env.step_dt
 
 
+PUSHING_SPEED = 0.01
+"""The plunger counts as being pushed in while it moves inward faster than this [m/s]."""
+
+
+class HousingMotion:
+    """Follows the gripped point of the barrel along the palm over one episode per env.
+
+    Only motion along the palm (x, y) counts: the syringe is dropped onto the palm at reset, and that fall is not
+    the policy's doing. Positions are differenced step to step, so the numbers are the motion of the point the
+    fingers hold, not of the centre of mass.
+    """
+
+    def __init__(self, env: ManagerBasedRLEnv):
+        import torch
+
+        self.start_xy = self.gripped_point_xy(env)
+        self.previous_xy = self.start_xy.clone()
+        self.path_length = torch.zeros(env.num_envs, device=env.device)
+        self.distance_while_pushing = torch.zeros(env.num_envs, device=env.device)
+        self.time_pushing = torch.zeros(env.num_envs, device=env.device)
+
+    @staticmethod
+    def gripped_point_xy(env: ManagerBasedRLEnv) -> torch.Tensor:
+        """Position of the barrel's gripped point along the palm [m], shape (num_envs, 2)."""
+        from leap_xela_isaaclab.tasks.syringe.config.leap_xela import syringe_common as common
+        from leap_xela_isaaclab.tasks.syringe.mdp import state
+
+        return state.point_on_barrel(env, common.GRIPPED_POINT_FROM_NEEDLE)[:, :2]
+
+    def record_step(self, env: ManagerBasedRLEnv, ignore: torch.Tensor):
+        """Add this step's motion. ``ignore`` marks envs whose episode already ended, shape (num_envs,)."""
+        import torch
+
+        # How far the gripped point moved this step. An env that was just reset jumps back to the spawn point,
+        # which is why the ended envs are left out.
+        current_xy = self.gripped_point_xy(env)
+        step_distance = torch.linalg.norm(current_xy - self.previous_xy, dim=1) * (~ignore)
+        self.previous_xy = current_xy
+
+        # Same sign convention as in work_on_plunger_per_link: a positive joint velocity moves the plunger in.
+        plunger_going_in = env.scene["syringe"].data.joint_vel.torch[:, 0] > PUSHING_SPEED
+
+        self.path_length += step_distance
+        self.distance_while_pushing += step_distance * plunger_going_in
+        self.time_pushing += env.step_dt * plunger_going_in * (~ignore)
+
+    def summary(self, env: ManagerBasedRLEnv, kept: torch.Tensor) -> dict:
+        """Averages over the envs in ``kept``, shape (num_envs,), in mm and mm/s."""
+        import torch
+
+        net_slide = torch.linalg.norm(self.gripped_point_xy(env) - self.start_xy, dim=1)
+        # Total distance over total time, so envs that pushed for longer weigh more.
+        speed_while_pushing = self.distance_while_pushing[kept].sum() / self.time_pushing[kept].sum().clamp(min=1e-9)
+        return {
+            "housing_net_slide_mm": round(net_slide[kept].mean().item() * 1000, 2),
+            "housing_path_mm": round(self.path_length[kept].mean().item() * 1000, 2),
+            "housing_speed_while_pushing_mm_s": round(speed_while_pushing.item() * 1000, 2),
+        }
+
+
 def evaluate(
     checkpoint: Path,
     num_envs: int = 1024,
@@ -119,6 +184,7 @@ def evaluate(
 
     dropped = torch.zeros(num_envs, dtype=torch.bool, device=env.device)
     work_per_link = torch.zeros(num_envs, len(plunger_sensor.body_names), device=env.device)
+    housing_motion = HousingMotion(env)
     observations = wrapped_env.get_observations()
     with torch.inference_mode():
         # Stop one step before the time limit: at the limit the env resets itself, and the final state is gone.
@@ -127,6 +193,7 @@ def evaluate(
             # An env that dropped its syringe has started a second episode. Ignore it from here on.
             dropped |= env.termination_manager.get_term("syringe_left_palm")
             work_per_link += work_on_plunger_per_link(env) * (~dropped).unsqueeze(1)
+            housing_motion.record_step(env, ignore=dropped)
 
         succeeded = state.is_successful(env, common.PUSHED_IN_BELOW, common.MIN_GRIPPING_FINGERS) & ~dropped
         num_fingers = (state.pressing_forces(env) > state.MIN_PRESSING_FORCE).sum(dim=1).float()
@@ -143,6 +210,7 @@ def evaluate(
         "mean_extension_mm": round(extension_mm.mean().item(), 2),
         "thumb_tip_share": round(share_by_link[THUMB_TIP_LINK], 3),
         "push_share": {link: round(share, 3) for link, share in share_by_link.items() if share >= 0.01},
+        **housing_motion.summary(env, kept=~dropped),
     }
     if make_env is None:
         env.close()  # with make_env, the caller owns the env and may want to look at it

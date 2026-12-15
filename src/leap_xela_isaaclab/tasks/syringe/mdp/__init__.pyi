@@ -13,6 +13,7 @@ from .observations import thumb_to_pad as thumb_to_pad
 from .rewards import barrel_moved as barrel_moved
 from .rewards import fingertips_near_barrel as fingertips_near_barrel
 from .rewards import grip as grip
+from .rewards import housing_speed as housing_speed
 from .rewards import pushed_while_gripping as pushed_while_gripping
 from .rewards import success as success
 from .rewards import thumb_near_pad as thumb_near_pad

@@ -37,8 +37,16 @@ very light, so it creeps under any force: with 4 N of friction, a push of 2 N st
 (measured 2026-12-14). Use ``PLUNGER_DAMPING`` instead, which follows speed = force / damping closely.
 """
 
-PLUNGER_DAMPING = 0.0
+PLUNGER_DAMPING = 0.5
 """Resistance that grows with the plunger's speed [N·s/m], like liquid squeezed through a needle. 0 = empty syringe."""
+
+PLUNGER_DAMPING_RANGE = (0.0, 10.0)
+"""Lower and upper limit of the plunger damping [N·s/m] under ``presets=randomized``, drawn anew every episode.
+
+Without the preset every episode uses ``PLUNGER_DAMPING``. At 50, a 2.5 N thumb push moves the plunger 5 cm/s, so
+the stroke takes about 1 s of the 6 s episode. A policy trained without resistance still succeeded 93% of the time
+at 100 (measured 2026-12-14), so this range should stay learnable.
+"""
 
 PLUNGER_ARMATURE = 0.005
 """Extra inertia along the plunger's slide [kg], also from cyringe.xml. It keeps the light plunger stable."""

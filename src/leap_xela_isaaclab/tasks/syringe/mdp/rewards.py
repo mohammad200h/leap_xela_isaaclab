@@ -85,3 +85,38 @@ def barrel_moved(
     gripped_point = state.point_on_barrel(env, distance_from_needle) - env.scene.env_origins
     target = torch.tensor(rest_position, device=env.device)
     return torch.linalg.norm(gripped_point - target, dim=1)
+
+
+def housing_speed(env: ManagerBasedRLEnv, lever_arm: float) -> torch.Tensor:
+    """How fast the housing slides or turns on the palm [m/s].
+
+    Steps:
+    1. Sliding: speed of the housing's centre of mass along the palm. Vertical speed is left out, because at
+       every reset the syringe is dropped onto the palm and falls no matter what the policy does.
+    2. Turning: angular speed times ``lever_arm``, which is how fast the barrel's ends move. Spin about the
+       barrel's own axis is left out: the barrel is round, so rolling it in place does not move it.
+    3. The two are added as vectors would be: sqrt(sliding² + turning²).
+
+    Paid at every step, gripped or not. A trained policy that is not watched for this pushes the plunger in
+    before the fingers close, and the thumb then shoves the whole syringe along the palm at about 45 mm/s.
+
+    The speed is not squared: a squared penalty strong enough to stop that slide would cost hundreds per step
+    for an accidental knock while the policy is still learning to grasp.
+
+    Args:
+        lever_arm: distance from the centre of the barrel to its ends [m].
+    """
+    housing = env.scene["syringe"].data
+
+    # 1. Sliding along the palm.
+    sliding_velocity = housing.root_com_lin_vel_w.torch[:, :2]
+    sliding_speed_squared = (sliding_velocity**2).sum(dim=1)
+
+    # 2. Turning, without the roll about the barrel's axis.
+    angular_velocity = housing.root_com_ang_vel_w.torch
+    barrel_axis = state.barrel_direction(env)
+    roll = (angular_velocity * barrel_axis).sum(dim=1, keepdim=True) * barrel_axis
+    turning_speed_squared = ((angular_velocity - roll) ** 2).sum(dim=1) * lever_arm**2
+
+    # 3.
+    return torch.sqrt(sliding_speed_squared + turning_speed_squared)

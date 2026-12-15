@@ -18,8 +18,10 @@ from isaaclab.sensors import ContactSensorCfg
 from isaaclab.sim import DomeLightCfg, GroundPlaneCfg, SimulationCfg
 from isaaclab.sim.spawners.materials import RigidBodyMaterialBaseCfg
 from isaaclab.utils import clone, configclass
+from isaaclab_tasks.utils import PresetCfg
 
 from leap_xela_isaaclab.assets.leap_xela import JOINT_NAMES
+from leap_xela_isaaclab.assets.syringe import PLUNGER_DAMPING_RANGE, PLUNGER_JOINT_NAME
 from leap_xela_isaaclab.tasks.reorient.config.leap_xela.leap_xela_common import PhysicsCfg
 
 from ... import mdp
@@ -125,6 +127,37 @@ class EventCfg:
         },
     )
 
+
+@configclass
+class RandomizedEventCfg(EventCfg):
+    """The events above, plus a new plunger resistance every episode."""
+
+    plunger_damping = EventTerm(
+        func=mdp.randomize_actuator_gains,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("syringe", joint_names=[PLUNGER_JOINT_NAME]),
+            # "abs": the drawn number IS the damping, not a multiplier of PLUNGER_DAMPING. A multiplier
+            # could never move a damping of 0 away from 0.
+            "damping_distribution_params": PLUNGER_DAMPING_RANGE,
+            "operation": "abs",
+            "distribution": "uniform",
+        },
+    )
+
+
+@configclass
+class SyringeEventPresetCfg(PresetCfg):
+    """``presets=randomized`` draws the plunger damping from PLUNGER_DAMPING_RANGE at every reset.
+
+    The default keeps it fixed at PLUNGER_DAMPING (assets/syringe.py).
+    """
+
+    randomized = RandomizedEventCfg()
+    fixed = EventCfg()
+    default = fixed
+
+
 @configclass
 class RewardsCfg:
     """A path to the goal: fingers curl, fingers grip, thumb finds the pad,
@@ -161,6 +194,17 @@ class RewardsCfg:
             "rest_position": common.GRIPPED_POINT_AT_REST,
         },
     )
+    # Without this the policy pushes the plunger in before the fingers close, and the thumb shoves the whole
+    # syringe along the palm at about 45 mm/s for 0.5 s. Gripping first delays success by about 15 steps
+    # (15 x 5 = 75), so the slide must cost more than that: at weight -150 it costs 150 x 0.045 = 6.75 per
+    # step, about 100 over the 15 steps.
+    # barrel_moved alone is far too weak for this: a 16 mm slide costs it only 0.16 per step.
+    housing_speed = RewTerm(
+        func=mdp.housing_speed,
+        weight=-150.0,
+        # Half the barrel's length (it runs 0.02-0.22 m from the needle tip in cyringe.xml).
+        params={"lever_arm": 0.10},
+    )
     action_rate = RewTerm(func=mdp.action_rate_l2, weight=-0.005)
 
 
@@ -194,7 +238,8 @@ class LeapXelaSyringeEnvCfg(ManagerBasedRLEnvCfg):
     scene: SyringeSceneCfg = SyringeSceneCfg()
     actions: ActionsCfg = ActionsCfg()
     observations: ObservationsCfg = ObservationsCfg()
-    events: EventCfg = EventCfg()
+    # ``presets=randomized`` adds a random plunger damping per episode
+    events: SyringeEventPresetCfg = SyringeEventPresetCfg()
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
 
