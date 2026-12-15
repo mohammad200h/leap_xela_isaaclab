@@ -1,0 +1,144 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "MuJoCo USD Converter v0.6.1"
+    }
+    defaultPrim = "cyringe_model"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "cyringe_model"
+{
+    def Scope "Physics"
+    {
+        def Material "PhysicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI", "NewtonMaterialAPI"]
+        )
+        {
+            float newton:contactDamping = 100
+            float newton:contactStiffness = 2500
+            float newton:rollingFriction = 0.0001
+            float newton:torsionalFriction = 0.005
+            float physics:dynamicFriction = 1
+            float physics:staticFriction = 1
+        }
+    }
+
+    def "Geometry"
+    {
+        def "housing" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI", "PhysicsArticulationRootAPI", "NewtonArticulationRootAPI"]
+        )
+        {
+            double[] newton:inertia = [0.000166735, 0.000167041, 0.0000180015, 0, 0, 0]
+            uniform bool newton:jointsAddMobility = 1
+            point3f physics:centerOfMass = (0, 0, 0.117113)
+            float3 physics:diagonalInertia = (0.000167041, 0.000166735, 0.0000180015)
+            float physics:mass = 0.04
+            quatf physics:principalAxes = (0.70710677, 0, 0, 0.70710677)
+
+            over "nozzle" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </cyringe_model/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solref = [0.02, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "barrel" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </cyringe_model/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solref = [0.02, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            over "flange" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+            )
+            {
+                rel material:binding:physics = </cyringe_model/Physics/PhysicsMaterial>
+                uniform int mjc:group = 3
+                uniform double[] mjc:solref = [0.02, 1]
+                float newton:contactGap = 0
+                float physics:density = 1000
+            }
+
+            def "shaft" (
+                prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "NewtonMassAPI"]
+            )
+            {
+                double[] newton:inertia = [0.000135417, 0.000135417, 0.00000405709, 0, 0, 0]
+                point3f physics:centerOfMass = (0, 0, -0.10157)
+                float3 physics:diagonalInertia = (0.000135417, 0.000135417, 0.00000405709)
+                float physics:mass = 0.03
+                quatf physics:principalAxes = (1, 0, 0, 0)
+
+                over "rod" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </cyringe_model/Physics/PhysicsMaterial>
+                    uniform int mjc:group = 3
+                    uniform double[] mjc:solref = [0.02, 1]
+                    float newton:contactGap = 0
+                    float physics:density = 1000
+                }
+
+                over "thumb_pad" (
+                    prepend apiSchemas = ["PhysicsCollisionAPI", "NewtonCollisionAPI", "MjcCollisionAPI", "PhysicsMassAPI", "MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding:physics = </cyringe_model/Physics/PhysicsMaterial>
+                    uniform int mjc:group = 3
+                    uniform double[] mjc:solref = [0.02, 1]
+                    float newton:contactGap = 0
+                    float physics:density = 1000
+                }
+
+                over "touch_here" (
+                    prepend apiSchemas = ["MjcSiteAPI", "NewtonSiteAPI"]
+                )
+                {
+                }
+
+                def PhysicsPrismaticJoint "squeeze" (
+                    prepend apiSchemas = ["MjcJointAPI", "NewtonJointAPI"]
+                )
+                {
+                    float newton:armature = 0.005
+                    float newton:friction = 0.1
+                    uniform token physics:axis = "Z"
+                    rel physics:body0 = </cyringe_model/Geometry/housing>
+                    rel physics:body1 = </cyringe_model/Geometry/housing/shaft>
+                    point3f physics:localPos0 = (2.51998e-18, -4.85723e-17, 0.021)
+                    point3f physics:localPos1 = (0, 0, 0)
+                    quatf physics:localRot0 = (6.123234e-17, 1, 0, 0)
+                    quatf physics:localRot1 = (1, 0, 0, 0)
+                    float physics:lowerLimit = -0.15
+                    float physics:upperLimit = 0
+                }
+            }
+        }
+    }
+}
+
+def PhysicsScene "PhysicsScene" (
+    prepend apiSchemas = ["NewtonSceneAPI", "MjcSceneAPI"]
+)
+{
+    uniform token mjc:compiler:angle = "radian"
+    uniform int newton:maxSolverIterations = 100
+    uniform int newton:timeStepsPerSecond = 500
+    vector3f physics:gravityDirection = (0, 0, -1)
+    float physics:gravityMagnitude = 9.81
+}
+
