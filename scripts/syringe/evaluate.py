@@ -15,6 +15,10 @@ Plays the policy without exploration noise for one episode per environment and r
     housing_path_mm                     total distance that point travelled along the palm, back and forth
     housing_speed_while_pushing_mm_s    its average speed along the palm while the plunger is going in. A
                                         perfect push holds the housing still, so this should be near 0.
+    plunger_in_before_grip_mm           how far the plunger went in while fewer than MIN_GRIPPING_FINGERS fingers
+                                        held the housing. Shows whether the policy grips first, then pushes.
+    time_to_success_s                   time until the task was first done (plunger in, housing gripped),
+                                        averaged over the episodes that got there
 
 ``--plunger_damping`` makes the plunger harder to push than it was in training, to test how robust the policy is.
 """
@@ -156,6 +160,50 @@ class HousingMotion:
         }
 
 
+class PushOrder:
+    """Follows, per env over one episode, whether the plunger went in before the grip, and when success came."""
+
+    def __init__(self, env: ManagerBasedRLEnv):
+        import torch
+
+        from leap_xela_isaaclab.tasks.syringe.mdp import state
+
+        self.previous_extension = state.extension(env).clone()
+        self.pushed_in_before_grip = torch.zeros(env.num_envs, device=env.device)
+        # inf until the first success; the summary leaves those envs out
+        self.first_success_time = torch.full((env.num_envs,), float("inf"), device=env.device)
+
+    def record_step(self, env: ManagerBasedRLEnv, step: int, ignore: torch.Tensor):
+        """Add this step. ``ignore`` marks envs whose episode already ended, shape (num_envs,)."""
+        import torch
+
+        from leap_xela_isaaclab.tasks.syringe.config.leap_xela import syringe_common as common
+        from leap_xela_isaaclab.tasks.syringe.mdp import state
+
+        # Inward travel of the plunger this step, counted only while the hand does not yet hold the housing.
+        extension = state.extension(env)
+        pushed_in = (self.previous_extension - extension).clamp(min=0.0)
+        self.previous_extension = extension.clone()
+        num_fingers_gripping = (state.pressing_forces(env) > state.MIN_PRESSING_FORCE).sum(dim=1)
+        not_gripping = num_fingers_gripping < common.MIN_GRIPPING_FINGERS
+        self.pushed_in_before_grip += pushed_in * not_gripping * (~ignore)
+
+        # Time of the first successful step.
+        successful = state.is_successful(env, common.PUSHED_IN_BELOW, common.MIN_GRIPPING_FINGERS) & ~ignore
+        now = torch.full_like(self.first_success_time, (step + 1) * env.step_dt)
+        self.first_success_time = torch.where(
+            successful, torch.minimum(self.first_success_time, now), self.first_success_time
+        )
+
+    def summary(self, kept: torch.Tensor) -> dict:
+        """Averages over the envs in ``kept``, shape (num_envs,), in mm and s."""
+        reached_success = kept & self.first_success_time.isfinite()
+        return {
+            "plunger_in_before_grip_mm": round(self.pushed_in_before_grip[kept].mean().item() * 1000, 2),
+            "time_to_success_s": round(self.first_success_time[reached_success].mean().item(), 3),
+        }
+
+
 def evaluate(
     checkpoint: Path,
     num_envs: int = 1024,
@@ -185,15 +233,17 @@ def evaluate(
     dropped = torch.zeros(num_envs, dtype=torch.bool, device=env.device)
     work_per_link = torch.zeros(num_envs, len(plunger_sensor.body_names), device=env.device)
     housing_motion = HousingMotion(env)
+    push_order = PushOrder(env)
     observations = wrapped_env.get_observations()
     with torch.inference_mode():
         # Stop one step before the time limit: at the limit the env resets itself, and the final state is gone.
-        for _ in range(int(env.max_episode_length) - 1):
+        for step in range(int(env.max_episode_length) - 1):
             observations, _, _, _ = wrapped_env.step(policy(observations))
             # An env that dropped its syringe has started a second episode. Ignore it from here on.
             dropped |= env.termination_manager.get_term("syringe_left_palm")
             work_per_link += work_on_plunger_per_link(env) * (~dropped).unsqueeze(1)
             housing_motion.record_step(env, ignore=dropped)
+            push_order.record_step(env, step, ignore=dropped)
 
         succeeded = state.is_successful(env, common.PUSHED_IN_BELOW, common.MIN_GRIPPING_FINGERS) & ~dropped
         num_fingers = (state.pressing_forces(env) > state.MIN_PRESSING_FORCE).sum(dim=1).float()
@@ -211,6 +261,7 @@ def evaluate(
         "thumb_tip_share": round(share_by_link[THUMB_TIP_LINK], 3),
         "push_share": {link: round(share, 3) for link, share in share_by_link.items() if share >= 0.01},
         **housing_motion.summary(env, kept=~dropped),
+        **push_order.summary(kept=~dropped),
     }
     if make_env is None:
         env.close()  # with make_env, the caller owns the env and may want to look at it

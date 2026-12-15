@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import torch
 
 import isaaclab.utils.math as math_utils
+from isaaclab.managers import EventTermCfg, ManagerTermBase
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
@@ -91,10 +94,97 @@ def reset_syringe_above_palm(
         velocity=torch.zeros(num_resets, 1, device=device), 
         env_ids=env_ids
     )
-    
 
 
+GRIPPED_START_KEYS = (
+    "hand_joint_pos",
+    "hand_joint_vel",
+    "hand_joint_target",
+    "syringe_root_pose",
+    "syringe_root_vel",
+    "plunger_pos",
+    "plunger_vel",
+)
+"""What one gripped start holds, one row per start. Written by scripts/syringe/make_gripped_starts.py.
+
+hand_joint_pos, hand_joint_vel, hand_joint_target: (num_starts, 16) [rad, rad/s], in the hand's joint order.
+syringe_root_pose: (num_starts, 7) needle-tip position in the env's frame [m] and quaternion (x, y, z, w).
+syringe_root_vel: (num_starts, 6) linear [m/s] and angular [rad/s] velocity.
+plunger_pos, plunger_vel: (num_starts, 1) the plunger joint [m, m/s].
+"""
 
 
+class reset_some_to_gripped_start(ManagerTermBase):
+    """Start a random share of the resetting envs with the housing already gripped (a start-state curriculum).
+
+    What happens at every reset, after the ordinary reset terms have placed the hand and the syringe:
+      1. Each resetting env is picked with probability ``share``.
+      2. Each picked env gets a random state from the bank: the hand's joints and PD targets, and the
+         syringe's pose, velocity and plunger. The bank was recorded from a scripted grasp, so in every state
+         the three grip fingers already hold the housing and the plunger is still out.
+
+    The point is that the policy meets "now push" states from the first iteration, without first having to
+    discover the grasp by chance. The other envs keep the ordinary start, so the grasp is still learned.
+
+    The class form loads the bank once, when the env is built, instead of at every reset.
+
+    Params:
+        bank_path: the .pt file written by scripts/syringe/make_gripped_starts.py.
+        share: probability that a resetting env starts gripped, 0 to 1.
+    """
+
+    def __init__(self, cfg: EventTermCfg, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        bank_path = Path(cfg.params["bank_path"])
+        if not bank_path.exists():
+            raise FileNotFoundError(
+                f"gripped-start bank {bank_path} does not exist: build it with scripts/syringe/make_gripped_starts.py"
+            )
+        bank = torch.load(bank_path, map_location=env.device)
+        missing_keys = [key for key in GRIPPED_START_KEYS if key not in bank]
+        if missing_keys:
+            raise ValueError(f"gripped-start bank {bank_path} lacks {missing_keys}; it has {sorted(bank)}")
+        self.bank = {key: bank[key] for key in GRIPPED_START_KEYS}
+        self.num_starts = len(self.bank["plunger_pos"])
+
+    def __call__(
+        self, env: ManagerBasedRLEnv, env_ids: Sequence[int] | slice, bank_path: str, share: float
+    ) -> None:
+        # The env's first reset passes slice(None) for "all envs"; turn it into indices so they can be filtered.
+        if isinstance(env_ids, slice):
+            env_ids = torch.arange(env.num_envs, device=env.device)[env_ids]
+
+        # 1. Which envs start gripped.
+        picked = torch.rand(len(env_ids), device=env.device) < share
+        picked_envs = env_ids[picked]
+        if len(picked_envs) == 0:
+            return
+
+        # 2. A random start from the bank for each picked env.
+        start_ids = torch.randint(self.num_starts, (len(picked_envs),), device=env.device)
+        start = {key: values[start_ids] for key, values in self.bank.items()}
+        write_hand(env, picked_envs, start)
+        write_syringe(env, picked_envs, start)
 
 
+def write_hand(env: ManagerBasedRLEnv, env_ids: torch.Tensor, start: dict[str, torch.Tensor]) -> None:
+    """Put the hand of ``env_ids`` into the bank states ``start`` (see GRIPPED_START_KEYS)."""
+    hand = env.scene["robot"]
+    # The PD targets must be set too: the fingers squeeze the housing because their targets lie inside it.
+    # With target = position the grip would go slack on the first physics step.
+    # The action term then starts its smoothing (EMA) from the joint positions written here.
+    hand.set_joint_position_target_index(target=start["hand_joint_target"], env_ids=env_ids)
+    hand.write_joint_position_to_sim_index(position=start["hand_joint_pos"], env_ids=env_ids)
+    hand.write_joint_velocity_to_sim_index(velocity=start["hand_joint_vel"], env_ids=env_ids)
+
+
+def write_syringe(env: ManagerBasedRLEnv, env_ids: torch.Tensor, start: dict[str, torch.Tensor]) -> None:
+    """Put the syringe of ``env_ids`` into the bank states ``start`` (see GRIPPED_START_KEYS)."""
+    syringe = env.scene["syringe"]
+    # The bank stores positions in the env's frame; the simulator wants world positions.
+    root_pose = start["syringe_root_pose"].clone()
+    root_pose[:, :3] += env.scene.env_origins[env_ids]
+    syringe.write_root_pose_to_sim_index(root_pose=root_pose, env_ids=env_ids)
+    syringe.write_root_velocity_to_sim_index(root_velocity=start["syringe_root_vel"], env_ids=env_ids)
+    syringe.write_joint_position_to_sim_index(position=start["plunger_pos"], env_ids=env_ids)
+    syringe.write_joint_velocity_to_sim_index(velocity=start["plunger_vel"], env_ids=env_ids)

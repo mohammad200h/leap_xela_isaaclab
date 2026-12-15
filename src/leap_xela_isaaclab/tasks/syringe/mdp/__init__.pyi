@@ -18,3 +18,6 @@ from .rewards import pushed_while_gripping as pushed_while_gripping
 from .rewards import success as success
 from .rewards import thumb_near_pad as thumb_near_pad
 from .terminations import syringe_left_palm as syringe_left_palm
+from .events import reset_some_to_gripped_start as reset_some_to_gripped_start
+from .rewards import PlungerDepthRecordWhileGripping as PlungerDepthRecordWhileGripping
+from .rewards import thumb_near_pad_while_gripping as thumb_near_pad_while_gripping
