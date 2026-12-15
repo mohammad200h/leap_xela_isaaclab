@@ -1,0 +1,52 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "MuJoCo USD Converter v0.6.1"
+    }
+    defaultPrim = "cyringe_model"
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "cyringe_model"
+{
+    def Scope "Materials"
+    {
+        def Material "housing_material" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/housing_material>
+        )
+        {
+        }
+
+        def Material "shaft_material" (
+            prepend references = @./MaterialsLibrary.usdc@</Materials/shaft_material>
+        )
+        {
+        }
+    }
+
+    over "Geometry"
+    {
+        over "housing"
+        {
+            over "housing" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </cyringe_model/Materials/housing_material>
+            }
+
+            over "shaft"
+            {
+                over "shaft" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </cyringe_model/Materials/shaft_material>
+                }
+            }
+        }
+    }
+}
+
