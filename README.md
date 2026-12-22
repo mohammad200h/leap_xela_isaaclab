@@ -368,6 +368,114 @@ It prints JSON with `first_goal_success` (share of episodes that reach their fir
 `goals_per_episode` (what the task's reward keeps asking for). Compare runs by these. Options: `--num_envs`
 (default 1024), `--episodes_per_env` (default 3), `--device`, `--presets randomized`.
 
+## Syringe task
+
+The hand holds a syringe in its palm. The index, middle and ring fingers grip the housing, then the thumb pushes
+the plunger in. Training uses PPO with the reorient task's network sizes, for 300 iterations (about 15 minutes on
+one RTX 4090). Two notes in the task folder explain the design choices and the measurements behind them:
+
+- `tasks/syringe/reward_design.md`: why the `Gated` reward (each stage pays only once the stage before it holds)
+  makes the hand grip first and push second.
+- `tasks/syringe/domain_randomization.md`: what is randomized, and how policies trained with and without it compare.
+
+| Task id | What it is |
+|---|---|
+| `LeapXelaIsaaclab-Syringe-Leap-Xela` | The base task. Logs to `logs/rsl_rl/leap_xela_syringe/` |
+| `LeapXelaIsaaclab-Syringe-Leap-Xela-Design-<variant>` | The reward-design variants `Control`, `Gated`, `GatedHousing` and `Curriculum`. Logs to `logs/rsl_rl/leap_xela_syringe_design/` |
+| `LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Joints` | A student that sees only the joints, distilled from a `Gated` teacher |
+| `LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Depth` | A student that also sees a depth camera above the palm. Students log to `logs/rsl_rl/leap_xela_syringe_distill/` |
+
+### Domain randomization is on by default
+
+Every episode gets a different syringe (friction, mass, plunger resistance), a different hand (link masses, joint
+stiffness, damping, friction), a palm tilted by up to 1.5°, motor commands up to one step late, and noisy joint
+readings. `presets=fixed` turns all of it off:
+
+```bash
+uv run isaaclab train ... presets=fixed
+uv run python scripts/syringe/evaluate.py --checkpoint <run>/model_299.pt --presets fixed
+```
+
+### 1. Train the teacher
+
+```bash
+CUDA_VISIBLE_DEVICES=1 uv run isaaclab train --rl_library rsl_rl --task LeapXelaIsaaclab-Syringe-Leap-Xela-Design-Gated \
+    --num_envs 4096 --viz none --seed 1 --run_name Gated_DR_seed1
+```
+
+The `Curriculum` variant starts half its episodes with the housing already gripped. Build those starts once first
+with `uv run python scripts/syringe/make_gripped_starts.py` (about a minute).
+
+### 2. Score a policy
+
+Score policies with `evaluate.py`, not by their reward: the reward can be earned while doing the task wrong, for
+example by pushing with the wrong finger.
+
+```bash
+CUDA_VISIBLE_DEVICES=1 uv run python scripts/syringe/evaluate.py --task LeapXelaIsaaclab-Syringe-Leap-Xela-Design-Gated \
+    --checkpoint logs/rsl_rl/leap_xela_syringe_design/<run>/model_299.pt
+```
+
+It plays one episode per env (1024 by default) without exploration noise and prints JSON. The main numbers are
+`success_rate` (plunger in, housing gripped at the end), `dropped_rate`, `thumb_tip_share` (whether the thumb did the
+pushing) and `plunger_in_before_grip_mm` (whether it gripped first). The docstring at the top of the script lists
+them all. Options: `--num_envs`, `--device`, `--presets fixed`, and `--plunger_damping` to test a stiffer plunger
+(it needs `--presets fixed`, because domain randomization draws its own plunger resistance).
+
+### 3. Distill the teacher into a student
+
+The teacher sees things the real hand cannot measure, such as the syringe's exact pose and the plunger's position.
+A student learns to copy the teacher's actions from what the real hand does have: its joint readings, and
+optionally a depth camera above the palm. Distillation uses RSL-RL's `Distillation` algorithm (DAgger): the student
+drives the hand, and the teacher labels every step with the action it would have taken.
+
+```bash
+TEACHER=logs/rsl_rl/leap_xela_syringe_design/<Gated_DR run>/model_299.pt
+
+# joints only: a GRU, so it can remember what it has felt (about 10 minutes)
+CUDA_VISIBLE_DEVICES=1 uv run isaaclab train --rl_library rsl_rl \
+    --task LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Joints --num_envs 2048 --checkpoint $TEACHER
+
+# joints and the palm camera: a CNN over the last 3 depth frames (slower: it renders a camera per env)
+CUDA_VISIBLE_DEVICES=1 uv run isaaclab train --rl_library rsl_rl \
+    --task LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Depth --num_envs 2048 --checkpoint $TEACHER
+
+# score a student: give the task it was trained on, so the env has its observations (and the camera)
+CUDA_VISIBLE_DEVICES=1 uv run python scripts/syringe/evaluate.py \
+    --task LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Depth \
+    --checkpoint logs/rsl_rl/leap_xela_syringe_distill/<run>/model_299.pt
+```
+
+Here `--checkpoint` is the **teacher**: a PPO checkpoint loads only the teacher, and the student starts from scratch.
+The curve to watch is `Loss/behavior`, the mean squared difference between student and teacher actions. It should
+fall from about 0.8 to a few hundredths. A first value near 18 means the teacher is not clipped: its raw actions go
+past ±1, which the env clips but the loss does not (see `agents/clipped_teacher.py`).
+
+Measured under domain randomization, 1024 episodes each, 300 iterations:
+
+| Policy | Success |
+|---|---|
+| Teacher (`Gated`) | 99.7% |
+| Joints-only student | 97.9% |
+| Depth student | 99.6% |
+| Depth student, camera blacked out | 68% in one run, 97.6% in another |
+
+A good score does not prove the depth student uses its camera. The start is regular enough that a blind motion
+nearly works, and the blacked-out result changed from run to run. Black out the camera
+(`evaluate(..., observation_filter=...)` in `evaluate.py`) to check.
+
+To watch a student and see what it sees, play it with the Newton viewer:
+
+```bash
+uv run isaaclab play --rl_library rsl_rl --task LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Depth --num_envs 16 \
+    --viz newton_gl --checkpoint logs/rsl_rl/leap_xela_syringe_distill/<run>/model_299.pt
+```
+
+A window **What the student sees** opens at the right. For the env picked with its slider, it shows the student's
+observations as the policy gets them, noise included: the stacked palm-camera depth frames (depth student only),
+and each joint's position and speed readings and last action. The code is in `tasks/syringe/robot_view.py`; the
+distillation tasks use the env class in `tasks/syringe/distill_env.py`, which feeds it.
+
 ## Project layout
 
 ```text
@@ -378,6 +486,9 @@ scripts/assets/
 scripts/sgs/
   make_bank.py                       Builds the SGS bank and the eval bank (needs a running sim)
   evaluate.py                        Scores a checkpoint on eval_bank.pt
+scripts/syringe/
+  evaluate.py                        Scores a syringe policy or student on what the task asks for
+  make_gripped_starts.py             Builds the gripped starts for the Curriculum variant
 src/leap_xela_isaaclab/
   assets/
     leap_xela.py                     LEAP_XELA_CFG: articulation, PD gains, home pose, fingertip bodies
@@ -397,6 +508,15 @@ src/leap_xela_isaaclab/
     bank.py                          TaskBank, make_bank, measure_still_hand
     sampler.py                       The SGS sampler (per-configuration success history -> probabilities)
     command.py                       SGSReorientCommand: records outcomes and draws configurations at reset
+  tasks/syringe/config/leap_xela/
+    env_cfg.py                       LeapXelaSyringeEnvCfg, with the fixed and randomized presets
+    reward_design_env_cfg.py         The reward-design variants (Gated, Curriculum, ...)
+    distill_env_cfg.py               The students' observations and the palm camera
+    agents/rsl_rl_distillation_cfg.py  Teacher and student networks for distillation
+    agents/clipped_teacher.py        The PPO actor with its actions clipped to [-1, 1]
+  tasks/syringe/mdp/                 The syringe task's actions, events, observations, rewards and terminations
+  tasks/syringe/distill_env.py       Env class of the distillation tasks: NaN-safe, plus the student-view panel
+  tasks/syringe/robot_view.py        "What the student sees" window in the Newton viewer
 tests/test_registration.py           Checks the gym registration
 ```
 

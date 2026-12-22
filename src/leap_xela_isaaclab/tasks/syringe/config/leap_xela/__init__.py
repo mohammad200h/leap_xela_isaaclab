@@ -36,3 +36,23 @@ for variant_name, env_cfg_name in DESIGN_VARIANTS.items():
             "rsl_rl_cfg_entry_point": f"{__name__}.reward_design_env_cfg:LeapXelaSyringeDesignPPORunnerCfg",
         },
     )
+
+# Distillation (see distill_env_cfg.py): a student that sees only the joints, and one that also sees a depth camera.
+# Train with the teacher's PPO checkpoint: isaaclab train ... --checkpoint <teacher run>/model_299.pt
+DISTILLATION_STUDENTS = {
+    # task id suffix: (env config class, runner config class)
+    "Joints": ("LeapXelaSyringeDistillJointsEnvCfg", "LeapXelaSyringeDistillJointsRunnerCfg"),
+    "Depth": ("LeapXelaSyringeDistillDepthEnvCfg", "LeapXelaSyringeDistillDepthRunnerCfg"),
+}
+for student_name, (env_cfg_class, runner_cfg_class) in DISTILLATION_STUDENTS.items():
+    gym.register(
+        id=f"LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-{student_name}",
+        # The NaN-safe env, plus the "What the student sees" panel under `isaaclab play --viz newton_gl`.
+        entry_point="leap_xela_isaaclab.tasks.syringe.distill_env:LeapXelaSyringeDistillEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.distill_env_cfg:{env_cfg_class}",
+            "default_agent": "rsl_rl",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_distillation_cfg:{runner_cfg_class}",
+        },
+    )

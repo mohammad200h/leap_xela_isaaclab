@@ -2,6 +2,10 @@
 
     uv run python scripts/syringe/evaluate.py --checkpoint logs/rsl_rl/leap_xela_syringe/<run>/model_299.pt
 
+    # a distilled student: name its task, so the env has the student's observations (and camera)
+    uv run python scripts/syringe/evaluate.py --task LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Depth \
+        --checkpoint logs/rsl_rl/leap_xela_syringe_distill/<run>/model_299.pt
+
 Plays the policy without exploration noise for one episode per environment and reports:
 
     success_rate       share of episodes that END with the plunger in and the housing gripped
@@ -44,17 +48,19 @@ if TYPE_CHECKING:
 THUMB_TIP_LINK = "th_ds"
 
 
-def make_evaluation_cfg(plunger_damping: float | None = None):
+def make_evaluation_cfg(plunger_damping: float | None = None, env_cfg=None):
     """The training config plus one sensor: contact forces between every hand link and the plunger.
 
     Args:
         plunger_damping: resistance of the plunger [N·s/m]. None keeps the training value.
+        env_cfg: the task's env config, not yet resolved. None means the base task, LeapXelaSyringeEnvCfg.
     """
     from isaaclab.sensors import ContactSensorCfg
 
     from leap_xela_isaaclab.tasks.syringe.config.leap_xela.env_cfg import LeapXelaSyringeEnvCfg
 
-    env_cfg = LeapXelaSyringeEnvCfg()
+    if env_cfg is None:
+        env_cfg = LeapXelaSyringeEnvCfg()
     env_cfg.scene.plunger_contacts = ContactSensorCfg(
         prim_path="{ENV_REGEX_NS}/Robot/.*/(if|mf|rf|th)_(mp|bs|px|md|ds)",
         filter_prim_paths_expr=["{ENV_REGEX_NS}/Syringe/Geometry/housing/shaft"],
@@ -75,14 +81,20 @@ def make_plain_env(env_cfg, num_envs: int, device: str, presets: tuple[str, ...]
     return ManagerBasedRLEnv(env_cfg)
 
 
-def load_policy(checkpoint: Path, env: ManagerBasedRLEnv, device: str):
-    """Return (wrapped env, function from observations to the policy's noise-free actions)."""
+def load_policy(checkpoint: Path, env: ManagerBasedRLEnv, device: str, agent_cfg=None):
+    """Return (wrapped env, the policy: a model from observations to its noise-free actions).
+
+    Args:
+        agent_cfg: the runner config the checkpoint was trained with. None means the base task's PPO config.
+            For a distillation checkpoint, the policy is the student.
+    """
     from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
     from isaaclab_rl.rsl_rl.utils import check_rsl_rl_version, create_rsl_rl_runner, handle_deprecated_rsl_rl_cfg
 
     from leap_xela_isaaclab.tasks.syringe.config.leap_xela.agents.rsl_rl_ppo_cfg import LeapXelaSyringePPORunnerCfg
 
-    agent_cfg = LeapXelaSyringePPORunnerCfg()
+    if agent_cfg is None:
+        agent_cfg = LeapXelaSyringePPORunnerCfg()
     agent_cfg.device = device
     agent_cfg = handle_deprecated_rsl_rl_cfg(agent_cfg, check_rsl_rl_version())
     wrapped_env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
@@ -216,6 +228,9 @@ def evaluate(
     make_env: Callable[[object, int], ManagerBasedRLEnv] | None = None,
     plunger_damping: float | None = None,
     presets: tuple[str, ...] = (),
+    env_cfg=None,
+    agent_cfg=None,
+    observation_filter: Callable | None = None,
 ) -> dict:
     """Play one episode per environment and return the numbers described at the top of this file.
 
@@ -227,6 +242,11 @@ def evaluate(
         plunger_damping: resistance of the plunger [N·s/m]. None keeps the training value.
         presets: preset names to switch on, e.g. ``("fixed",)`` for no domain randomization. Ignored when
             ``make_env`` is given, which then decides the presets itself.
+        env_cfg: the env config of the task the checkpoint was trained on. None means the base task.
+        agent_cfg: the runner config it was trained with. None means the base task's PPO config.
+        observation_filter: changes the observations before the policy sees them (a TensorDict of the
+            observation groups in, the same out), e.g. to black out a camera and see whether the policy uses it.
+            None passes them unchanged.
     """
     import torch
 
@@ -239,9 +259,9 @@ def evaluate(
     from leap_xela_isaaclab.tasks.syringe.config.leap_xela import syringe_common as common
     from leap_xela_isaaclab.tasks.syringe.mdp import state
 
-    env_cfg = make_evaluation_cfg(plunger_damping)
+    env_cfg = make_evaluation_cfg(plunger_damping, env_cfg)
     env = make_env(env_cfg, num_envs) if make_env else make_plain_env(env_cfg, num_envs, device, presets)
-    wrapped_env, policy = load_policy(checkpoint, env, device)
+    wrapped_env, policy = load_policy(checkpoint, env, device, agent_cfg)
     plunger_sensor = env.scene.sensors["plunger_contacts"]
 
     dropped = torch.zeros(num_envs, dtype=torch.bool, device=env.device)
@@ -252,7 +272,10 @@ def evaluate(
     with torch.inference_mode():
         # Stop one step before the time limit: at the limit the env resets itself, and the final state is gone.
         for step in range(int(env.max_episode_length) - 1):
-            observations, _, _, _ = wrapped_env.step(policy(observations))
+            policy_input = observation_filter(observations.clone()) if observation_filter else observations
+            observations, _, dones, _ = wrapped_env.step(policy(policy_input))
+            # A student with memory (GRU) must forget the old episode where a new one starts. No-op otherwise.
+            policy.reset(dones)
             # An env that dropped its syringe has started a second episode. Ignore it from here on.
             dropped |= env.termination_manager.get_term("syringe_left_palm")
             work_per_link += work_on_plunger_per_link(env) * (~dropped).unsqueeze(1)
@@ -285,6 +308,11 @@ def evaluate(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument(
+        "--task",
+        default="LeapXelaIsaaclab-Syringe-Leap-Xela",
+        help="task id the checkpoint was trained on; its env and runner configs are used",
+    )
     parser.add_argument("--num_envs", type=int, default=1024)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--plunger_damping", type=float, help="resistance of the plunger [N·s/m]; needs --presets fixed")
@@ -292,12 +320,19 @@ if __name__ == "__main__":
         "--presets", nargs="*", default=[], help="preset names to switch on; 'fixed' turns domain randomization off"
     )
     args = parser.parse_args()
+
+    import leap_xela_isaaclab.tasks  # noqa: F401  registers the task ids
+    from isaaclab_tasks.utils.parse_cfg import load_cfg_from_registry
+
     result = evaluate(
         args.checkpoint,
         args.num_envs,
         args.device,
         plunger_damping=args.plunger_damping,
         presets=tuple(args.presets),
+        env_cfg=load_cfg_from_registry(args.task, "env_cfg_entry_point"),
+        agent_cfg=load_cfg_from_registry(args.task, "rsl_rl_cfg_entry_point"),
     )
+    result["task"] = args.task
     result["presets"] = args.presets
     print(json.dumps(result, indent=2))
