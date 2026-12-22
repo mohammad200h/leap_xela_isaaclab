@@ -47,7 +47,8 @@ DISTILLATION_STUDENTS = {
 for student_name, (env_cfg_class, runner_cfg_class) in DISTILLATION_STUDENTS.items():
     gym.register(
         id=f"LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-{student_name}",
-        entry_point="leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv",
+        # The NaN-safe env, plus the "What the student sees" panel under `isaaclab play --viz newton_gl`.
+        entry_point="leap_xela_isaaclab.tasks.syringe.distill_env:LeapXelaSyringeDistillEnv",
         disable_env_checker=True,
         kwargs={
             "env_cfg_entry_point": f"{__name__}.distill_env_cfg:{env_cfg_class}",

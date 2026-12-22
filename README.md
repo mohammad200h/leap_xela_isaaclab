@@ -464,6 +464,18 @@ A good score does not prove the depth student uses its camera. The start is regu
 nearly works, and the blacked-out result changed from run to run. Black out the camera
 (`evaluate(..., observation_filter=...)` in `evaluate.py`) to check.
 
+To watch a student and see what it sees, play it with the Newton viewer:
+
+```bash
+uv run isaaclab play --rl_library rsl_rl --task LeapXelaIsaaclab-Syringe-Leap-Xela-Distill-Depth --num_envs 16 \
+    --viz newton_gl --checkpoint logs/rsl_rl/leap_xela_syringe_distill/<run>/model_299.pt
+```
+
+A window **What the student sees** opens at the right. For the env picked with its slider, it shows the student's
+observations as the policy gets them, noise included: the stacked palm-camera depth frames (depth student only),
+and each joint's position and speed readings and last action. The code is in `tasks/syringe/robot_view.py`; the
+distillation tasks use the env class in `tasks/syringe/distill_env.py`, which feeds it.
+
 ## Project layout
 
 ```text
@@ -503,6 +515,8 @@ src/leap_xela_isaaclab/
     agents/rsl_rl_distillation_cfg.py  Teacher and student networks for distillation
     agents/clipped_teacher.py        The PPO actor with its actions clipped to [-1, 1]
   tasks/syringe/mdp/                 The syringe task's actions, events, observations, rewards and terminations
+  tasks/syringe/distill_env.py       Env class of the distillation tasks: NaN-safe, plus the student-view panel
+  tasks/syringe/robot_view.py        "What the student sees" window in the Newton viewer
 tests/test_registration.py           Checks the gym registration
 ```
 
