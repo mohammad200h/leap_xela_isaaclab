@@ -20,7 +20,12 @@ Plays the policy without exploration noise for one episode per environment and r
     time_to_success_s                   time until the task was first done (plunger in, housing gripped),
                                         averaged over the episodes that got there
 
+By default the policy is scored under the task's domain randomization (see env_cfg.py). ``--presets fixed`` scores
+it on fixed physics instead.
+
 ``--plunger_damping`` makes the plunger harder to push than it was in training, to test how robust the policy is.
+It needs ``--presets fixed``: under domain randomization every reset draws its own plunger damping, which would
+silently replace the one given.
 """
 
 from __future__ import annotations
@@ -59,12 +64,12 @@ def make_evaluation_cfg(plunger_damping: float | None = None):
     return env_cfg
 
 
-def make_plain_env(env_cfg, num_envs: int, device: str) -> ManagerBasedRLEnv:
-    """Build the environment with the default physics presets."""
+def make_plain_env(env_cfg, num_envs: int, device: str, presets: tuple[str, ...] = ()) -> ManagerBasedRLEnv:
+    """Build the environment with the given presets, e.g. ``("fixed",)``; the defaults for the rest."""
     from isaaclab.envs import ManagerBasedRLEnv
     from isaaclab_tasks.utils.hydra import resolve_presets
 
-    env_cfg = resolve_presets(env_cfg, selected=())
+    env_cfg = resolve_presets(env_cfg, selected=presets)
     env_cfg.scene.num_envs = num_envs
     env_cfg.sim.device = device
     return ManagerBasedRLEnv(env_cfg)
@@ -210,6 +215,7 @@ def evaluate(
     device: str = "cuda:0",
     make_env: Callable[[object, int], ManagerBasedRLEnv] | None = None,
     plunger_damping: float | None = None,
+    presets: tuple[str, ...] = (),
 ) -> dict:
     """Play one episode per environment and return the numbers described at the top of this file.
 
@@ -219,14 +225,22 @@ def evaluate(
         device: where to run, e.g. ``"cuda:0"``.
         make_env: builds the environment from (config, num_envs). The notebook passes its own helper here.
         plunger_damping: resistance of the plunger [N·s/m]. None keeps the training value.
+        presets: preset names to switch on, e.g. ``("fixed",)`` for no domain randomization. Ignored when
+            ``make_env`` is given, which then decides the presets itself.
     """
     import torch
+
+    if plunger_damping is not None and make_env is None and "fixed" not in presets:
+        raise ValueError(
+            f"plunger_damping={plunger_damping} needs presets=('fixed',): with domain randomization (the default) "
+            f"every reset draws its own plunger damping and would replace it. Got presets={presets}."
+        )
 
     from leap_xela_isaaclab.tasks.syringe.config.leap_xela import syringe_common as common
     from leap_xela_isaaclab.tasks.syringe.mdp import state
 
     env_cfg = make_evaluation_cfg(plunger_damping)
-    env = make_env(env_cfg, num_envs) if make_env else make_plain_env(env_cfg, num_envs, device)
+    env = make_env(env_cfg, num_envs) if make_env else make_plain_env(env_cfg, num_envs, device, presets)
     wrapped_env, policy = load_policy(checkpoint, env, device)
     plunger_sensor = env.scene.sensors["plunger_contacts"]
 
@@ -273,7 +287,17 @@ if __name__ == "__main__":
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--num_envs", type=int, default=1024)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--plunger_damping", type=float, help="resistance of the plunger [N·s/m], default: as trained")
+    parser.add_argument("--plunger_damping", type=float, help="resistance of the plunger [N·s/m]; needs --presets fixed")
+    parser.add_argument(
+        "--presets", nargs="*", default=[], help="preset names to switch on; 'fixed' turns domain randomization off"
+    )
     args = parser.parse_args()
-    result = evaluate(args.checkpoint, args.num_envs, args.device, plunger_damping=args.plunger_damping)
+    result = evaluate(
+        args.checkpoint,
+        args.num_envs,
+        args.device,
+        plunger_damping=args.plunger_damping,
+        presets=tuple(args.presets),
+    )
+    result["presets"] = args.presets
     print(json.dumps(result, indent=2))

@@ -78,7 +78,7 @@ class LeapXelaSyringeCurriculumEnvCfg(LeapXelaSyringeEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         # Added to every event preset (fixed, randomized, and default, which the config system may hold as a
-        # separate copy of fixed): the preset is only picked after __post_init__.
+        # separate copy of randomized): the preset is only picked after __post_init__.
         # Added after reset_hand and reset_syringe, so it runs after them and overwrites what they wrote.
         for preset in (self.events.fixed, self.events.randomized, self.events.default):
             preset.gripped_start = EventTerm(

@@ -21,3 +21,5 @@ from .terminations import syringe_left_palm as syringe_left_palm
 from .events import reset_some_to_gripped_start as reset_some_to_gripped_start
 from .rewards import PlungerDepthRecordWhileGripping as PlungerDepthRecordWhileGripping
 from .rewards import thumb_near_pad_while_gripping as thumb_near_pad_while_gripping
+from .actions_cfg import DelayedEMAJointPositionToLimitsActionCfg as DelayedEMAJointPositionToLimitsActionCfg
+from .events import randomize_joint_dry_friction as randomize_joint_dry_friction

@@ -9,10 +9,62 @@ from typing import TYPE_CHECKING
 import torch
 
 import isaaclab.utils.math as math_utils
-from isaaclab.managers import EventTermCfg, ManagerTermBase
+from isaaclab.managers import EventTermCfg, ManagerTermBase, SceneEntityCfg
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
+
+
+class randomize_joint_dry_friction(ManagerTermBase):
+    """Scale each selected joint's dry friction by a random factor, leaving its viscous damping alone.
+
+    What happens at every call:
+      1. For each resetting env and each selected joint, draw a factor uniformly from ``scale_range``.
+      2. Write the joint's original dry friction times that factor into the simulator.
+
+    Isaac Lab's ``randomize_joint_parameters`` does this too, but it also scales the joints' viscous friction
+    by its own draw from the same range. On this hand that viscous friction is the 0.2 N·m·s/rad of passive
+    damping Newton reads from the USD, so with a range of (0.5, 2.0) the total damping would swing from about
+    0.24 to 0.66. The real hand's damping was measured lower than the simulated 0.4, not higher.
+
+    The class form keeps the original friction, read once when the env is built, so that each draw scales the
+    original and not the previous draw.
+
+    Params:
+        asset_cfg: the articulation and the joints to change.
+        scale_range: lowest and highest factor.
+    """
+
+    def __init__(self, cfg: EventTermCfg, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+        asset_cfg: SceneEntityCfg = cfg.params["asset_cfg"]
+        self.asset = env.scene[asset_cfg.name]
+        self.original_friction = self.asset.data.joint_friction_coeff.torch.clone()
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        env_ids: torch.Tensor | slice,
+        asset_cfg: SceneEntityCfg,
+        scale_range: tuple[float, float],
+    ) -> None:
+        # The env's first reset passes slice(None) for "all envs"; turn it into indices to index rows with.
+        if isinstance(env_ids, slice):
+            env_ids = torch.arange(env.num_envs, device=env.device)[env_ids]
+        joint_ids = asset_cfg.joint_ids
+        if isinstance(joint_ids, slice):
+            joint_ids = torch.arange(self.asset.num_joints, device=env.device)[joint_ids]
+        else:
+            joint_ids = torch.as_tensor(joint_ids, device=env.device)
+
+        # 1. One factor per (resetting env, joint).
+        scales = math_utils.sample_uniform(*scale_range, (len(env_ids), len(joint_ids)), env.device)
+
+        # 2. Only the dry friction: no joint_viscous_friction_coeff argument, so the damping stays as it is.
+        original_friction = self.original_friction[env_ids[:, None], joint_ids]
+        self.asset.write_joint_friction_coefficient_to_sim_index(
+            joint_friction_coeff=original_friction * scales, joint_ids=joint_ids, env_ids=env_ids
+        )
 
 def reset_syringe_above_palm(
     env: ManagerBasedRLEnv,

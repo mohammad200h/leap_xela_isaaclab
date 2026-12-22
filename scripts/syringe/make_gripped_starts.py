@@ -3,7 +3,7 @@
     uv run python scripts/syringe/make_gripped_starts.py
 
 What happens:
-  1. Build the ordinary syringe task with --num_envs envs. Each starts as in training: random syringe pose and
+  1. Build the ordinary syringe task, without domain randomization, with --num_envs envs. Each starts as in training: random syringe pose and
      plunger extension, fingers open, thumb back.
   2. Hold the hand open for --settle_seconds, so the dropped syringe comes to rest on the palm.
   3. Close the three grip fingers with a fixed, hand-written motion (the course's scripted grasp), thumb still
@@ -98,8 +98,9 @@ def record_states(env: ManagerBasedRLEnv, keep: torch.Tensor) -> dict[str, torch
 
 
 def main() -> None:
-    # 1. The ordinary task.
-    env_cfg = resolve_presets(LeapXelaSyringeEnvCfg(), selected=())
+    # 1. The ordinary task, on fixed physics: the task's default is domain randomization, but the bank in the
+    #    repository was recorded without it, and the scripted grasp was tuned on fixed physics.
+    env_cfg = resolve_presets(LeapXelaSyringeEnvCfg(), selected=("fixed",))
     env_cfg.scene.num_envs = args.num_envs
     env_cfg.sim.device = args.device
     env = ManagerBasedRLEnv(env_cfg)
