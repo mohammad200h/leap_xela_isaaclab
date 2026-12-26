@@ -56,3 +56,27 @@ for student_name, (env_cfg_class, runner_cfg_class) in DISTILLATION_STUDENTS.ite
             "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_distillation_cfg:{runner_cfg_class}",
         },
     )
+
+# Touch instead of privileged state (see tactile_env_cfg.py): the actor sees the joints, plus the 18 tactile pads in
+# "-Tactile"; the critic sees the full state. "-Blind" is the control without the pads.
+TACTILE_VARIANTS = {
+    # task id suffix: (env config class, env class)
+    # Tactile: the NaN-safe env, plus the "What the tactile policy feels" window under `isaaclab play --viz newton_gl`.
+    "Tactile": (
+        "LeapXelaSyringeTactileEnvCfg",
+        "leap_xela_isaaclab.tasks.syringe.tactile_env:LeapXelaSyringeTactileEnv",
+    ),
+    # Blind has no pads to show: the plain NaN-safe env.
+    "Blind": ("LeapXelaSyringeBlindEnvCfg", "leap_xela_isaaclab.tasks.reorient.env:LeapXelaReorientEnv"),
+}
+for variant_name, (env_cfg_class, env_class) in TACTILE_VARIANTS.items():
+    gym.register(
+        id=f"LeapXelaIsaaclab-Syringe-Leap-Xela-{variant_name}",
+        entry_point=env_class,
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.tactile_env_cfg:{env_cfg_class}",
+            "default_agent": "rsl_rl",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_tactile_cfg:LeapXelaSyringeTactilePPORunnerCfg",
+        },
+    )
